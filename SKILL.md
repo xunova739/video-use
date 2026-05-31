@@ -206,6 +206,18 @@ Pick the engine per animation slot. Do not default to Remotion just because the 
 - **Remotion** — React/CSS compositions with component state, reusable React primitives, or an existing Remotion brand system. Best when the user specifically asks for React/Remotion or when React composition is the simpler authoring model.
 - **Manim** — formal diagrams, state machines, equation derivations, graph morphs. Read `skills/manim-video/SKILL.md` and its references for depth.
 - **PIL + PNG sequence + ffmpeg** — simple overlay cards: counters, typewriter text, single bar reveals, progressive draws. Fast to iterate, any aesthetic you want. The launch video used this.
+- **Vibe Motion skills** — prebuilt motion asset generators installed under `$CODEX_HOME/skills`. Use them as slot-level suppliers, not as the master edit system. Render their output into the current session's `edit/animations/slot_<id>/` folder, verify the file with `ffprobe` or frame sampling, then reference the produced `.mov`, `.mp4`, `.webm`, or captured frame sequence from the EDL overlay.
+
+  Route Vibe Motion slots by business scene:
+
+  - `wechat-2d-render` for WeChat chat, message bubble, or ClawBot conversation scenes.
+  - `claude-typer` for AI prompt typing, Codex/Claude demo, or "show the prompt being entered" scenes. Treat its remote Remotion source as a network dependency and fall back if unavailable.
+  - `light-spotlight-render` for title, logo, or keyword reveal scenes. It outputs HTML first; capture or render it before using it as an overlay.
+  - `svg-assembly-animator` for icon, product mark, diagram part, or object assembly reveals. Prefer this when the source asset is an SVG.
+  - `ruler-progress-render` for progress, completion, metric, checklist, or staged process scenes.
+  - `threejs-earth-render` for globe routes, cross-city/cross-country movement, and "global network" transitions.
+  - `remotion-3d-ticker` and `remotion-vinyl-player` when a Remotion slot specifically needs an infinite 3D image wall or music-player component.
+  - `procedural-fish-render` only when the creative brief explicitly wants that visual motif; do not use it as generic decoration.
 
 For HyperFrames slots, scaffold the slot inside `edit/animations/slot_<id>/` with `npx --yes hyperframes init . --example blank --non-interactive --skip-skills`, build the HTML composition there, run the HyperFrames checks that fit the slot (`lint`, `validate`, and a draft render when practical), then produce the final overlay video with `npx --yes hyperframes render . -o render.mp4` or `--format webm -o render.webm` when alpha is required. Point the EDL overlay `file` at the actual rendered path.
 
