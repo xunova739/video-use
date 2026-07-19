@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "duration_s": 8.0,
+  "cues": [
+    {
+      "id": "broken-cue",
+      "trigger": {"text": "压抑", "time_s": 2.0},
+      "information_function": "emotional-impact",
+      "visual": {"event": "impact-keyword", "landing_time_s": 2.5},
+      "sounds": [
+        {"kind": "whoosh", "source": "library", "asset": "missing/whoosh.mp3", "offset_frames": 3},
+        {"kind": "impact", "source": "library", "asset": "missing/impact.mp3", "offset_frames": 6, "gain_db": 0},
+        {"kind": "click", "source": "library", "asset": "missing/click.mp3", "offset_frames": 0, "gain_db": 0}
+      ],
+      "qa": {
+        "window_start_s": 3.0,
+        "window_end_s": 4.0,
+        "devices": ["headphones"],
+        "dialogue_priority": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "interview_paper_edit.v1",
+  "source": {
+    "ledger_sha256": "REPLACE_WITH_SOURCE_LEDGER_SHA256",
+    "original_sha256": "REPLACE_WITH_ORIGINAL_TRANSCRIPT_SHA256"
+  },
+  "target": {
+    "platform": "short_video",
+    "target_duration_s": 180,
+    "target_char_count": 900
+  },
+  "topic": {
+    "title": "",
+    "core_claim": "",
+    "soul_questions": {
+      "audience": "",
+      "message": "",
+      "intended_impact": "",
+      "opposition": ""
+    }
+  },
+  "sequence": [
+    {
+      "id": "clip-001",
+      "kind": "spoken_span",
+      "source_ref": {
+        "segment_id": "seg-0001",
+        "segment_text_sha256": "REPLACE_WITH_SEGMENT_TEXT_SHA256",
+        "start_char": 0,
+        "end_char": 1
+      },
+      "compiled_source_text": "REPLACE_WITH_SOURCE_DERIVED_TEXT",
+      "purpose": "hook",
+      "selection_reason": ""
+    }
+  ],
+  "joins": [],
+  "editorial_overlay": [],
+  "approval": {
+    "topic_status": "draft",
+    "paper_edit_status": "draft",
+    "approved_by": null
+  }
+}
