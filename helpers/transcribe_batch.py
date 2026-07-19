@@ -1,6 +1,6 @@
-"""Batch-transcribe every video in a directory with 4 parallel workers.
+"""Batch-transcribe every audio/video file in a directory with 4 parallel workers.
 
-Walks <videos_dir> for common video extensions, runs ElevenLabs Scribe on
+Walks <videos_dir> for common media extensions, runs the configured ASR on
 each, writes transcripts to <videos_dir>/edit/transcripts/<name>.json.
 
 Cached per-file: any source that already has a transcript is skipped.
@@ -20,23 +20,27 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from transcribe import load_api_key, transcribe_one
+from transcribe import resolve_asr_config, transcribe_one
 
 
-VIDEO_EXTS = {".mp4", ".MP4", ".mov", ".MOV", ".mkv", ".MKV", ".avi", ".AVI", ".m4v"}
+MEDIA_EXTS = {
+    ".mp4", ".MP4", ".mov", ".MOV", ".mkv", ".MKV", ".avi", ".AVI", ".m4v",
+    ".mp3", ".MP3", ".wav", ".WAV", ".m4a", ".M4A", ".aac", ".AAC",
+    ".flac", ".FLAC", ".ogg", ".OGG", ".opus", ".OPUS",
+}
 
 
 def find_videos(videos_dir: Path) -> list[Path]:
     videos = sorted(
         p for p in videos_dir.iterdir()
-        if p.is_file() and p.suffix in VIDEO_EXTS
+        if p.is_file() and p.suffix in MEDIA_EXTS
     )
     return videos
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Parallel batch transcription of a videos directory")
-    ap.add_argument("videos_dir", type=Path, help="Directory containing source videos")
+    ap = argparse.ArgumentParser(description="Parallel batch transcription of a media directory")
+    ap.add_argument("videos_dir", type=Path, help="Directory containing source audio/video files")
     ap.add_argument(
         "--edit-dir",
         type=Path,
@@ -56,6 +60,17 @@ def main() -> None:
         default=None,
         help="Optional number of speakers. Improves diarization when known.",
     )
+    ap.add_argument(
+        "--provider",
+        choices=["auto", "doubao", "scribe"],
+        default="auto",
+        help="ASR provider. auto prefers Doubao when DOUBAO_API_KEY is set.",
+    )
+    ap.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite existing cached transcripts for pending files.",
+    )
     args = ap.parse_args()
 
     videos_dir = args.videos_dir.resolve()
@@ -67,19 +82,22 @@ def main() -> None:
 
     videos = find_videos(videos_dir)
     if not videos:
-        sys.exit(f"no videos found in {videos_dir}")
+        sys.exit(f"no audio/video files found in {videos_dir}")
 
-    already_cached = [v for v in videos if (edit_dir / "transcripts" / f"{v.stem}.json").exists()]
-    pending = [v for v in videos if v not in already_cached]
+    already_cached = [
+        v for v in videos
+        if (edit_dir / "transcripts" / f"{v.stem}.json").exists()
+    ]
+    pending = videos if args.force else [v for v in videos if v not in already_cached]
 
     print(f"found {len(videos)} videos ({len(already_cached)} cached, {len(pending)} to transcribe)")
     if not pending:
         print("nothing to do")
         return
 
-    api_key = load_api_key()
+    config = resolve_asr_config(args.provider)
 
-    print(f"transcribing {len(pending)} files with {args.workers} parallel workers")
+    print(f"transcribing {len(pending)} files with {args.workers} parallel workers via {config.provider}")
     t0 = time.time()
 
     errors: list[tuple[Path, str]] = []
@@ -89,10 +107,11 @@ def main() -> None:
                 transcribe_one,
                 video=v,
                 edit_dir=edit_dir,
-                api_key=api_key,
+                config=config,
                 language=args.language,
                 num_speakers=args.num_speakers,
                 verbose=False,
+                force=args.force,
             ): v
             for v in pending
         }

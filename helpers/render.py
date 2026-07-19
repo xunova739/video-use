@@ -286,7 +286,7 @@ def concat_segments(segment_paths: list[Path], out_path: Path, edit_dir: Path) -
 # -------- Master SRT (Rule 5) ------------------------------------------------
 
 
-PUNCT_BREAK = set(".,!?;:")
+PUNCT_BREAK = set(".,!?;:，。！？；：")
 
 
 def _srt_timestamp(seconds: float) -> str:
@@ -295,6 +295,43 @@ def _srt_timestamp(seconds: float) -> str:
     m, rem = divmod(rem, 60_000)
     s, ms = divmod(rem, 1000)
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+
+def _is_cjk(char: str) -> bool:
+    if not char:
+        return False
+    code = ord(char)
+    return (
+        0x3400 <= code <= 0x4DBF
+        or 0x4E00 <= code <= 0x9FFF
+        or 0xF900 <= code <= 0xFAFF
+    )
+
+
+def _join_caption_tokens(tokens: list[str]) -> str:
+    no_space_before = set(".,!?;:%)]}") | set("，。！？；：、）】》」』")
+    no_space_after = set("([{") | set("（【《「『")
+    out = ""
+    for token in tokens:
+        token = token.strip()
+        if not token:
+            continue
+        if not out:
+            out = token
+            continue
+        prev = out[-1]
+        first = token[0]
+        needs_space = True
+        if first in no_space_before or prev in no_space_after:
+            needs_space = False
+        elif _is_cjk(prev) or _is_cjk(first):
+            needs_space = False
+        out += (" " if needs_space else "") + token
+    return out
+
+
+def _has_cjk_text(tokens: list[str]) -> bool:
+    return any(_is_cjk(ch) for token in tokens for ch in token)
 
 
 def _words_in_range(transcript: dict, t_start: float, t_end: float) -> list[dict]:
@@ -340,7 +377,8 @@ def build_master_srt(edl: dict, edit_dir: Path, out_path: Path) -> None:
         transcript = json.loads(tr_path.read_text())
         words_in_seg = _words_in_range(transcript, seg_start, seg_end)
 
-        # Group into 2-word chunks, break on punctuation
+        # Group into readable chunks: English keeps the fast 2-word cadence;
+        # CJK ASR often returns single-character tokens, so group by text width.
         chunks: list[list[dict]] = []
         current: list[dict] = []
         for w in words_in_seg:
@@ -348,9 +386,12 @@ def build_master_srt(edl: dict, edit_dir: Path, out_path: Path) -> None:
             if not text:
                 continue
             current.append(w)
-            # Break if the current text ends in punctuation or we hit 2 words
+            # Break on punctuation, or once the chunk reaches the language-appropriate size.
             ends_in_punct = bool(text) and text[-1] in PUNCT_BREAK
-            if len(current) >= 2 or ends_in_punct:
+            current_texts = [(item.get("text") or "").strip() for item in current]
+            joined = _join_caption_tokens(current_texts)
+            has_cjk = _has_cjk_text(current_texts)
+            if ends_in_punct or (has_cjk and len(joined) >= 8) or (not has_cjk and len(current) >= 2):
                 chunks.append(current)
                 current = []
         if current:
@@ -363,7 +404,7 @@ def build_master_srt(edl: dict, edit_dir: Path, out_path: Path) -> None:
             out_end = max(0.0, local_end - seg_start) + seg_offset
             if out_end <= out_start:
                 out_end = out_start + 0.4
-            text = " ".join((w.get("text") or "").strip() for w in chunk)
+            text = _join_caption_tokens([(w.get("text") or "").strip() for w in chunk])
             text = re.sub(r"\s+", " ", text).strip()
             # Strip trailing punctuation for cleaner uppercase look
             text = text.rstrip(",;:")

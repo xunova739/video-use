@@ -1,9 +1,9 @@
-"""Pack all Scribe transcripts in <edit>/transcripts/ into one readable markdown.
+"""Pack all ASR transcripts in <edit>/transcripts/ into one readable markdown.
 
 Groups word-level entries into phrase-level lines, breaking on any silence
 >= 0.5s OR speaker change. Each phrase gets a [start-end] prefix. This is
 the PRIMARY artifact the editor sub-agent reads to pick cuts — it fits one
-hour of takes in a tenth the tokens of raw Scribe JSON and gives
+hour of takes in a tenth the tokens of raw ASR JSON and gives
 word-boundary precision from text alone.
 
 Output: <edit>/takes_packed.md
@@ -39,10 +39,12 @@ def group_into_phrases(
     words: list[dict],
     silence_threshold: float = 0.5,
 ) -> list[dict]:
-    """Walk a Scribe word list, break into phrases on silence >= threshold
+    """Walk an ASR word list, break into phrases on silence >= threshold
     OR speaker change. Returns list of {start, end, text, speaker_id}.
 
     Scribe `words` entries have types 'word', 'spacing', or 'audio_event'.
+    Doubao-normalized entries only use 'word', with CJK text often tokenized
+    as single characters.
     We keep 'word' and 'audio_event' content in phrase text. 'spacing'
     entries carry the silence information via their start/end times.
     """
@@ -70,8 +72,7 @@ def group_into_phrases(
             current_start = None
             current_speaker = None
             return
-        text = " ".join(text_parts)
-        text = text.replace(" ,", ",").replace(" .", ".").replace(" ?", "?").replace(" !", "!")
+        text = join_asr_tokens(text_parts)
         end_time = current_words[-1].get("end", current_words[-1].get("start", current_start or 0.0))
         phrases.append({
             "start": current_start,
@@ -122,11 +123,81 @@ def group_into_phrases(
     return phrases
 
 
+def _is_cjk(char: str) -> bool:
+    if not char:
+        return False
+    code = ord(char)
+    return (
+        0x3400 <= code <= 0x4DBF
+        or 0x4E00 <= code <= 0x9FFF
+        or 0xF900 <= code <= 0xFAFF
+    )
+
+
+def join_asr_tokens(tokens: list[str]) -> str:
+    """Join mixed English/Chinese ASR tokens without adding spaces between CJK chars."""
+    no_space_before = set(".,!?;:%)]}") | set("，。！？；：、）】》」』")
+    no_space_after = set("([{") | set("（【《「『")
+    out = ""
+    for token in tokens:
+        token = token.strip()
+        if not token:
+            continue
+        if not out:
+            out = token
+            continue
+        prev = out[-1]
+        first = token[0]
+        needs_space = True
+        if first in no_space_before or prev in no_space_after:
+            needs_space = False
+        elif _is_cjk(prev) or _is_cjk(first):
+            needs_space = False
+        out += (" " if needs_space else "") + token
+    return out
+
+
+def _ms_to_seconds(value: object) -> float | None:
+    if value is None:
+        return None
+    try:
+        return float(value) / 1000.0
+    except (TypeError, ValueError):
+        return None
+
+
+def doubao_utterance_phrases(data: dict) -> list[dict]:
+    """Use Doubao utterance text for the packed reading view so punctuation survives."""
+    if data.get("provider") != "doubao":
+        return []
+    utterances = data.get("utterances")
+    if not isinstance(utterances, list):
+        return []
+    phrases: list[dict] = []
+    for utterance in utterances:
+        if not isinstance(utterance, dict):
+            continue
+        text = str(utterance.get("text") or "").strip()
+        start = _ms_to_seconds(utterance.get("start_time"))
+        end = _ms_to_seconds(utterance.get("end_time"))
+        if not text or start is None or end is None:
+            continue
+        phrases.append({
+            "start": start,
+            "end": end,
+            "text": text,
+            "speaker_id": utterance.get("speaker_id") or utterance.get("speaker") or "speaker_0",
+        })
+    return phrases
+
+
 def pack_one_file(json_path: Path, silence_threshold: float) -> tuple[str, float, list[dict]]:
     """Return (header_name, duration, phrases) for one transcript file."""
     data = json.loads(json_path.read_text())
-    words = data.get("words", [])
-    phrases = group_into_phrases(words, silence_threshold)
+    phrases = doubao_utterance_phrases(data)
+    if not phrases:
+        words = data.get("words", [])
+        phrases = group_into_phrases(words, silence_threshold)
     if phrases:
         duration = phrases[-1]["end"] - phrases[0]["start"]
     else:
@@ -163,7 +234,7 @@ def render_markdown(entries: list[tuple[str, float, list[dict]]], silence_thresh
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Pack Scribe transcripts into takes_packed.md")
+    ap = argparse.ArgumentParser(description="Pack ASR transcripts into takes_packed.md")
     ap.add_argument("--edit-dir", type=Path, required=True, help="Edit directory containing transcripts/")
     ap.add_argument(
         "--silence-threshold",
