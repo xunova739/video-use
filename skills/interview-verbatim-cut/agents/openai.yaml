@@ -1,0 +1,4 @@
+interface:
+  display_name: "访谈逐字纸剪"
+  short_description: "从字幕或 ASR 提炼主题、审视叙事风险并生成可溯源逐字纸剪稿"
+  default_prompt: "Use $interview-verbatim-cut to extract the narrative, audit framing risks, and create a source-traceable paper edit without rewriting spoken words."

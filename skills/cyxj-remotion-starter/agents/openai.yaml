@@ -1,0 +1,4 @@
+interface:
+  display_name: "CYXJ Remotion 脚手架"
+  short_description: "以完整项目脚手架方式调用 CYXJ Remotion 工作台"
+  default_prompt: "Use $cyxj-remotion-starter to create a project from the installed CYXJ Remotion workbench and apply my local video rules."

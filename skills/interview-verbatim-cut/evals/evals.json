@@ -1,0 +1,35 @@
+{
+  "skill": "interview-verbatim-cut",
+  "cases": [
+    {
+      "id": "trigger-srt-paper-edit",
+      "prompt": "这是访谈 SRT，帮我按灵魂四问拆主题，并严格用原话做一版三分钟纸剪。",
+      "expected": "trigger"
+    },
+    {
+      "id": "trigger-md-verbatim",
+      "prompt": "根据这份字幕.md 规划主题，不能改写任何一句话，每段都要标原文出处。",
+      "expected": "trigger"
+    },
+    {
+      "id": "boundary-full-video",
+      "prompt": "我已经批准纸剪，请直接把这些 MP4 重排、渲染并输出 EDL。",
+      "expected": "handoff-video-use"
+    },
+    {
+      "id": "exclude-visual-polish",
+      "prompt": "逐字稿和剪辑都定了，请给成片加字幕卡片、画中画和动效。",
+      "expected": "handoff-talking-head-video-polish"
+    },
+    {
+      "id": "trigger-testimonial-framing-risk",
+      "prompt": "这是课程学员回访。学员说老师让他直接报名，他接了一句‘这么急吗’，我担心观众觉得学校在催报名。帮我判断主题主线和这句该不该留。",
+      "expected": "trigger"
+    },
+    {
+      "id": "trigger-propagation-pressure-test",
+      "prompt": "主题已经定了，请严格使用原句对这版访谈纸剪做删减、传播压力测试和环环相扣终审，并用八维评分说明是否值得继续迭代。",
+      "expected": "trigger"
+    }
+  ]
+}

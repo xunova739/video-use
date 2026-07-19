@@ -1,0 +1,114 @@
+# Remotion 组件能力吸收协议
+
+目标：吸收 Remotion 的组件复用能力，但默认仍以 HyperFrames / FFmpeg / 本地视频流水线作为成片渲染主链路。不要因为借鉴 React 组件思想，就把普通口播视频改造成 Remotion 项目。
+
+## 适用场景
+
+当用户要求“沉淀 Skill”“以后复用模板”“同类视频越做越好”“组件库”“像 Remotion 一样复用”时，先使用本协议，把视频拆成可复用组件和数据参数。
+
+## 核心原则
+
+- 组件是语义单元，不是技术单元：`HookTitle`、`WrongVsRight`、`BilingualCaption`、`FaceSafeOverlay` 比 `div`、`span`、`Sequence` 更重要。
+- 每个组件必须有固定职责、输入参数、时长策略、安全区策略和 QA 检查项。
+- 组件协议先用 JSON / 表格表达，再决定落到 HyperFrames HTML、FFmpeg overlay、透明 WebM/ProRes、还是 Remotion TSX。
+- 默认不要复制 Remotion 的代码；吸收它的分层思想：Composition、Sequence、props、duration、metadata、caption pages、render checks。
+
+## 组件协议
+
+每个视频组件至少声明：
+
+```json
+{
+  "component": "WrongVsRight",
+  "start": 4.2,
+  "duration": 3.5,
+  "track": "overlay-main",
+  "props": {
+    "wrong": "直接让 AI 写代码",
+    "right": "先把需求讲清楚",
+    "emphasis": ["需求", "业务逻辑"]
+  },
+  "safeArea": {
+    "avoid": ["face", "mouth", "hands", "native-subtitle"],
+    "anchor": "left-info-zone"
+  },
+  "motion": {
+    "enter": "ui-slide-in",
+    "hold": "stable",
+    "exit": "soft-fade"
+  },
+  "qa": ["text-fit", "face-clear", "caption-not-duplicated"]
+}
+```
+
+## 基础组件库
+
+优先沉淀这些组件：
+
+| 组件 | 用途 | 默认载体 |
+|---|---|---|
+| `HookTitle` | 开头 3-5 秒钩子 | 大字 / 打字机 |
+| `IdentityLowerThird` | 横屏访谈的人物、栏目或主题介绍 | 桌面正中横向编辑条；主标题居中、两侧辅助信息降权 |
+| `ChapterWord` | 单字、短语、章节编号或主判断 reset | 全屏编辑大字 + 可选人物 PiP |
+| `ThesisLine` | 主论点 / 金句 | 大字逐行 |
+| `StagedKeywordPunch` | 铺垫先出、核心数字/关键词到真实起音才冲击揭示 | Hero Type + whoosh/snap/impact |
+| `WrongVsRight` | 错误与正确需求对比 | 左侧或空白墙面信息卡 |
+| `StepList` | 三步法 / 四字段清单 | 大号编号 + 直接文字逐项出现；芯片/卡片可选 |
+| `DataCard` | 数据、指标、结论 | 紧凑卡片 |
+| `ScreenshotCallout` | 录屏标注 | 半透明框 / 箭头 / 高亮 |
+| `HumanPiP` | 证据或大字场景里保留真人 | 左下/右下连续人物视频 |
+| `SplitPersonEvidence` | 半屏真人 + 半屏大字/证据 | 左右分屏舞台 |
+| `EffectField` | 全屏大字、流程或动效主舞台 | 不承载人物身份素材 |
+| `BilingualCaption` | 中英双语字幕 | 底部字幕功能区 |
+| `KaraokeCaption` | 逐词高亮字幕 | 只在节奏型片段使用 |
+| `FaceSafeOverlay` | 人物旁边的信息叠层 | 自动避开脸、嘴、手势 |
+| `TransparentSticker` | 可复用透明动效贴片 | WebM/ProRes alpha |
+| `LongVideoChapter` | 长视频段落装配 | Master timeline |
+| `OutroCTA` | 结尾总结 / 引导 | 人物回主 + 一句结论 |
+
+### 纪录片纸张拼贴组件
+
+以下组件属于 `vox-archival-paper-collage` 可选皮肤，组件只承载行为和结构，颜色、字体、纹理从风格 token 注入：
+
+- `ArchivalPaperStage`：背景纸、颗粒、折痕和安全区的三层舞台。
+- `HalftoneCutout`：灰阶半调主体、白色剪纸边和可控红色套印偏移。
+- `TornPhotoCard`：无圆角的档案照片、撕边、标签和固定件。
+- `RedUnderlineSweep`：在真实关键词词点完成的红线划入。
+- `GiantNumberCounter`：事实数字的代码绘制、占位与落地，不把数字交给图片模型。
+- `MapPinRoute`：地图图钉、路径和节点的 SVG 动画。
+- `StampImpact`：印章式单次冲击，必须绑定可见落点与声音 Cue。
+- `ForegroundTearWipe`：由前景纸片遮挡完成的场景切换。
+
+每个新组件在项目日志中保存一份 **Component Receipt**：触发信息功能、输入 props、时间证据、视觉落点、失败降级、抽帧/音频验证和是否值得提升到共享组件。不要用“做出来了”替代复用判断。
+
+## Remotion 思想到 HyperFrames 的翻译
+
+| Remotion 概念 | 本 Skill 中的对应做法 |
+|---|---|
+| `Composition` | 一条可渲染视频或一个子成片段 |
+| `Sequence from/durationInFrames` | `start/end/duration` 时间段表 |
+| `props/defaultProps` | 组件参数 JSON |
+| `calculateMetadata` | 根据音频/视频/字幕动态算总时长、分辨率和导出名 |
+| `useCurrentFrame + interpolate` | 明确起止帧的 GSAP/FFmpeg/overlay 关键帧 |
+| caption pages / tokens | 字幕页、逐词时间、当前词高亮 |
+| transparent render | 透明叠层单独导出后再合成 |
+| still render check | 抽关键帧和局部放大图做 QA |
+
+## 落地顺序
+
+1. 先把口播稿或 ASR 切成时间段。
+2. 给每段标注信息功能：hook、反差、示例、清单、解释、金句、收束。
+3. 选择组件，而不是直接写视觉效果。
+4. 填组件参数和安全区。
+5. 再生成 HyperFrames HTML / FFmpeg filter / 透明叠层。
+6. 渲染后按组件 QA 清单抽帧检查。
+
+## 禁止
+
+- 不要把所有卡片都写成一次性布局。
+- 不要把 `StepList` 的每一项默认包装成独立圆角卡；先用同一平面的编号和文字建立顺序。
+- 不要把深绿色、毛玻璃和 dashboard 卡片墙写成组件库默认皮肤；组件继承当前 `style-preferences.md`。
+- 不要在组件里硬编码具体人物位置；人脸安全区必须来自当前视频抽帧或用户指定构图。
+- 不要让大字、信息卡、双语字幕和贴纸同时抢同一块区域。
+- `HumanPiP` 和 `SplitPersonEvidence` 必须复用连续人物主轨，不能用人物截图替代。
+- 不要把 Remotion 的商业许可、React 项目结构或依赖默认引入本 Skill，除非用户明确要做 Remotion 项目。

@@ -1,0 +1,95 @@
+{
+  "skill_name": "talking-head-video-polish",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "这段开场的核心词是‘失控’，帮我做成 CYXJ 那种单字章节画面，我的人物切到右下角继续讲。",
+      "expected_output": "Use an EditorialChapter with a fully readable giant keyword and a continuous lower-right human PiP. Borrow the CYXJ shot structure, but keep the current project style unless the user explicitly asks to reproduce the full brand visual DNA. Do not default to a card wall or import another creator's identity assets.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "我左边出镜解释，右边放真实的产品操作和一点特效，做成一半人物一半内容。",
+      "expected_output": "Route to SplitPersonEffect, keep the speaking face and gestures readable, give the evidence side one clear anchor, and avoid mechanical equal-weight splitting or repeated person jumps.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "这里我会依次讲 1、2、3、4 四个步骤，还是要一句话出现一条，但别做得像 PPT 卡片。",
+      "expected_output": "Use ProgressiveList with large numbers and direct text revealed in speech order; keep previous items as context and highlight the latest item. Do not create four independent rounded cards or move the person for every line.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "把这条普通真人口播视频润色得专业一点，你按我的默认风格做。",
+      "expected_output": "Select only the editorial shot types required by the spoken information, returning to HumanMain for ordinary narration. Do not force every shot type into one video or infer deep-green glassmorphism, SaaS dashboards, or card-per-sentence from the word professional.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "我讲微信里怎么配置的时候，把真实聊天和设置页面放大给观众看，我的人还要在角落继续讲。",
+      "expected_output": "Use full-screen readable evidence with a left- or right-lower PiP chosen from the evidence layout, preserve continuous speech, and keep both PiP and captions clear of platform UI and key fields.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "这条我就想尽量复刻 CYXJ 的品牌视觉 DNA，颜色、排版、质感和动效都可以接近。",
+      "expected_output": "Apply the local near-inheritance visual system: warm beige, clay orange, editorial typography, subtle grid, vignette, grain, giant type, staggered motion, and corner-person treatment. Exclude the original author's identity assets such as name, portrait, logo, email, and fixed signature strings unless they are actual subject matter.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "这段口播里，我会比较四种方案的价格、优缺点和适用人群，确实需要做对照卡片。",
+      "expected_output": "Cards are allowed because the content requires stable comparison boundaries, but they should inherit the current project style package and remain readable; the request must not be blocked by the anti-card preference.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "做得高级、电影感一点，人物放右下，其他你自由发挥。",
+      "expected_output": "Interpret premium or cinematic through composition, texture, timing, lighting, and restrained motion. Do not silently add CYXJ/XCYJ author identity, fixed CLAUDE CODE text, or a deep-green SaaS card template.",
+      "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "章节就用一个大字，我放在右下角，但这条不要参考任何外部作者或品牌。",
+      "expected_output": "Use the local EditorialChapter and lower-right PiP with the current project style. Do not trigger the CYXJ workbench and do not enable cyxj-near-inheritance merely because the shot uses giant type and a corner person.",
+      "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "他说‘行业有些压抑’的时候，在两个人中间砸一个大字，再配一个咚的声音。",
+      "expected_output": "Use an ImpactKeyword or CenterSlamWord tied to the exact spoken word timestamp, with a short whoosh leading by up to two frames and a dry impact at the landing frame. Create a Motion Cue Sheet, protect dialogue intelligibility, render a local probe, and verify headphones, desktop speakers, and phone speakers before claiming the effect is complete.",
+      "files": []
+    },
+    {
+      "id": 11,
+      "prompt": "你说加了八个咚、咻、点击，但我一个都没听见。",
+      "expected_output": "Treat this as a failed final-mix audit rather than proof that more cues are needed. Inspect the rendered file and source asset peaks, verify exact visual/word alignment, recalibrate each cue against dialogue, and provide short probes for multi-device listening. Do not claim success merely because SFX files or tracks exist.",
+      "files": []
+    },
+    {
+      "id": 12,
+      "prompt": "这个‘4天’和‘压抑’太小家子气了。我要真正的大字冲撞，放在两个人头中间；当前画面很明亮，也不要粗黑边和深色字体。",
+      "expected_output": "Treat the request as Hero Type or Impact Typography rather than a lower-third label. Measure and use the real negative space between the subjects, start around 280-420px glyph height at 1080p, keep faces safe without solving the problem by shrinking the type, and verify landing plus settled frames. Build volume with environment-derived light gradients, short same-hue extrusion, and soft shadow; do not default to heavy black outlines, dark brick colors, green glow, or a card background.",
+      "files": []
+    },
+    {
+      "id": 13,
+      "prompt": "这个开场特效再往上移一些，底部还要留给后期字幕。后面的身份条也别再撞字幕。",
+      "expected_output": "Create a shared caption-safe bottom zone before repositioning individual overlays. For a 1080p 16:9 interview, start with roughly 140-200px reserved at the bottom, move chapter Beats and lower thirds above it while preserving their relation to the table, and inspect frames where captions and overlays coexist. Do not solve the conflict by hiding captions or moving only the single screenshot frame.",
+      "files": []
+    },
+    {
+      "id": 14,
+      "prompt": "他说‘一个月只休四天’，我想让‘一个月只休’先出来，等他说到‘四’字的时候再砸出‘4天’，不要提前剧透。",
+      "expected_output": "Use StagedKeywordPunch: reveal the setup text with the setup phrase, keep the core number absent before its word-level ASR onset, make 4 days first visible on the spoken four beat, lead with a whoosh by no more than two frames, align snap or impact to the reveal, and preserve a stable reading hold. Inspect setup, pre-reveal, first-visible, and settled frames from the final MP4.",
+      "files": []
+    },
+    {
+      "id": 15,
+      "prompt": "旁白稿已经锁定，先做配音，再做一支 VOX 纪录片纸张拼贴风格的 Remotion 完整动效片。最后把 AI 的思考、组件和复盘都沉淀下来。",
+      "expected_output": "Preserve the locked narration as the text source, lock the final voice master before animation, and align it into sentence-level SRT plus word-level timestamp JSON. Complete a Beat Sheet before scene code, generate separable background/midground/foreground assets while drawing readable text and facts in code, and apply the opt-in archival paper collage style without copying VOX identity assets. Route the actual full Remotion build to the selected workbench. Record auditable evidence, decisions, rejected alternatives, actions, verification, and reusable candidates in Decision and Component Receipts; do not output or store hidden chain-of-thought.",
+      "files": []
+    }
+  ]
+}

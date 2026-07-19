@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "duration_s": 263.0,
+  "cues": [
+    {
+      "id": "industry-pressure",
+      "trigger": {"text": "有些压抑", "time_s": 56.0},
+      "information_function": "emotional-impact",
+      "visual": {"event": "impact-keyword", "landing_time_s": 56.0},
+      "sounds": [
+        {"kind": "whoosh", "source": "library", "asset": "transition/whoosh-fast.mp3", "offset_frames": -2, "gain_db": 0},
+        {"kind": "impact", "source": "library", "asset": "impact/drop-thud.mp3", "offset_frames": 0, "gain_db": 0}
+      ],
+      "qa": {
+        "window_start_s": 53.0,
+        "window_end_s": 60.0,
+        "devices": ["headphones", "desktop-speaker", "phone-speaker"],
+        "dialogue_priority": true
+      }
+    }
+  ]
+}

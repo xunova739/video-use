@@ -15,6 +15,20 @@ description: Edit any video by conversation. Transcribe, cut, color grade, gener
 6. **Invent freely.** If the material calls for a technique not described here — split-screen, picture-in-picture, lower-third identity cards, reaction cuts, speed ramps, freeze frames, crossfades, match cuts, L-cuts, J-cuts, speed ramps over breath, whatever — build it. The helpers are ffmpeg and PIL. They can do anything the format supports. Do not wait for permission.
 7. **Verify your own output before showing it to the user.** If you wouldn't ship it, don't present it.
 
+## Specialized layers in this repository
+
+`video-use` owns actual media execution. Before starting a cut, route the work to the narrowest sibling skill and carry its approved handoff forward:
+
+| Need | Read first | Handoff back to `video-use` |
+|---|---|---|
+| Source-traceable interview, customer story, paper edit, or no-rewrite constraint | [`skills/interview-verbatim-cut/SKILL.md`](./skills/interview-verbatim-cut/SKILL.md) | Anchored paper edit and review findings |
+| Talking-head captions, cards, PIP, sound design, visual language, or final packaging | [`skills/talking-head-video-polish/SKILL.md`](./skills/talking-head-video-polish/SKILL.md) | Time-coded visual and audio cue sheet |
+| Mathematical or diagram animation | [`skills/manim-video/SKILL.md`](./skills/manim-video/SKILL.md) | Rendered slot asset |
+| Full React/Remotion project | [`skills/cyxj-remotion-starter/SKILL.md`](./skills/cyxj-remotion-starter/SKILL.md) | Complete selected workbench project; do not copy its internal skills out of the project |
+| Official HyperFrames components or project workbench | [`skills/cyxj-hyperframes-workbench/SKILL.md`](./skills/cyxj-hyperframes-workbench/SKILL.md) | Selected component/project and its QA evidence |
+
+Do not use the workbench entries merely because they are installed. FFmpeg remains the default execution path; HyperFrames and Remotion are explicit project-level choices.
+
 ## Hard Rules (production correctness — non-negotiable)
 
 These are the things where deviation produces silent failures or broken output. They are not taste, they are correctness. Memorize them.
