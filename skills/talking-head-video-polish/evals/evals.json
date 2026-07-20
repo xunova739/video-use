@@ -95,24 +95,44 @@
       "id": 16,
       "prompt": "我要一条 7 到 8 分钟的不露脸口播，但现在这版试读接近 13 分钟。参数和跑分准备只放画面，结尾还要说点赞留言和后续开源。",
       "expected_output": "Rewrite the spoken body to the 7-8 minute budget before recording, with only a small pause and delivery margin. Move visual-only parameters and benchmark details into a separate visual handoff, keep any optional cut as a complete semantic block, make list items independently speakable for landing-word cues, and include the exact CTA in the locked script plus a separate clean original-voice CTA take. Do not rely on deleting roughly forty percent of the recording in post.",
+      "expectations": [
+        "Requires rewriting and locking the spoken script to the 7-8 minute runtime before recording instead of relying on deleting roughly 40 percent in post.",
+        "Moves parameters and benchmark details into a visual-only handoff rather than reading them in the narration.",
+        "Keeps the CTA as user-approved exact wording in the locked script and requests a separate clean original-voice take without inventing extra actions."
+      ],
       "files": []
     },
     {
       "id": 17,
       "prompt": "我把已经对齐过的旁白 MP3 又手工剪掉了几处吸气和舔嘴声，旧字幕和动画基本还能对上，你直接把错的几条修一下。",
       "expected_output": "Treat the edited MP3 as a new audio truth source. Record its hash and invalidate every old SRT, word JSON, Beat Sheet, caption page, Motion Cue Sheet, and animation cue; then run full word-level alignment and rebuild all downstream timing artifacts. Do not patch only the visibly wrong captions or shift the old cues incrementally.",
+      "expectations": [
+        "Treats the edited MP3 as a new audio timing truth source.",
+        "Records a new hash and invalidates all downstream subtitle, word-alignment, Beat Sheet, caption, motion-cue, animation, and SFX timing artifacts.",
+        "Rejects local subtitle or cue patches and requires full word-level realignment plus downstream rebuild."
+      ],
       "files": []
     },
     {
       "id": 18,
       "prompt": "我会依次说项目背景、过去决定、可改文件、业务规则、通过标准。先把五项淡淡放在画面上，讲到哪项再高亮哪项。",
       "expected_output": "Reject the pre-revealed list because dim or transparent future items still leak the answer. Mount each item only at its word-level landing cue, keep spoken items as downgraded context, and save setup, first, middle, last, and lock frames from the final render to prove that no future item appears early.",
+      "expectations": [
+        "Identifies dim or transparent future list items as premature information leakage.",
+        "Mounts each list item only at its word-level landing cue while retaining already-spoken items as downgraded context.",
+        "Requires final-render evidence at setup, pre-landing, first-visible, intermediate, final-item, and settled lock frames, including visible-item state."
+      ],
       "files": []
     },
     {
       "id": 19,
       "prompt": "我删掉了一段参数旁白，想用几秒蒙太奇顶过去；末尾缺 CTA，能不能补个声音，再给画面加点赞、关注、转发和二维码？",
       "expected_output": "Declare and probe the no-dialogue montage duration, keep BGM or intentional sound continuous, and verify that the edit did not create accidental dead air. For the CTA, use only the locked narration or an explicitly approved original-voice take, re-align the final master after the join, and render only actions actually spoken. Do not synthesize a replacement voice or add follow, share, or QR-code actions that were never said.",
+      "expectations": [
+        "Declares and probes the no-dialogue montage duration and verifies continuous intentional BGM or sound without accidental dead air.",
+        "Allows only locked narration or an explicitly approved original-voice CTA take and requires full realignment after joining it to the master.",
+        "Rejects synthesized replacement voice and any follow, share, or QR-code action not actually spoken."
+      ],
       "files": []
     }
   ]
