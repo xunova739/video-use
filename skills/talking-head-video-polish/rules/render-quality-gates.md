@@ -8,6 +8,7 @@
 
 - 画布尺寸、fps、总时长来自源视频/音频/字幕，不是凭感觉写死。
 - 所有组件都有 start、duration、track、safeArea、qa。
+- 语义拼贴长片已经完成 Chapter Map；每场都有 `visualTask / masterTemplate / heroMetaphor / chapterPalette / framePlan`，有声音动作时还有 `soundPlan`。
 - 字体文件可用，字体 fallback 不会改变布局。
 - 字幕、章节大字、逐项清单和必要信息卡的最长文本已做 fit check。
 - 透明叠层的尺寸、fps、时长与主视频一致。
@@ -38,6 +39,8 @@
 - `ProgressiveList` 在首项前的铺垫帧，以及每个 landing word 前一帧与首次可见帧；保存帧号和 `visibleItems` 对照。OCR 可辅助，人工复核时也必须记录清单，不能只写主观结论。
 - 透明叠层首尾帧。
 - 用户点名的时间点。
+- 长片每 10—20 秒一帧的全片 contact sheet；检查连续三个 beat 是否只是同一模板换字、章节是否长期停留在同一低对比底色、主隐喻是否真正随论点变化。
+- 每个有动画的组件至少抽 `setupFrame / firstVisibleFrame / landingFrame / settledFrame / lastReadableFrame`；退场有内容遮挡风险时再抽 `exitStartFrame / endFrame`。
 
 如果使用 HyperFrames：
 
@@ -73,6 +76,7 @@
 
 - 用 `ffprobe` 确认最终文件存在预期音轨、声道数和采样率。
 - 用 `ebur128`、`loudnorm` 分析或同等工具检查 integrated loudness、True Peak 和削波风险；测量不能替代试听。
+- 网络知识口播可从 `-14 至 -16 LUFS integrated、True Peak <= -1 dBTP` 作为混音起点；任何 True Peak 超过 0 dBTP 的最终文件直接重混，不能把平台转码后的响度当作安全证明。
 - 抽取最轻 click、最重 impact、对白+whoosh、对白+BGM+SFX 四类局部样片。
 - 关闭 SFX 听一次对白/BGM，再关闭 BGM 听一次对白/SFX，确认任一层缺失时仍然可理解。
 - 耳机、电脑扬声器、手机外放均需试听；无法验证的设备必须写进交付限制。
@@ -93,6 +97,9 @@
 - 用户要求“大字冲撞”，实际成片却只是底部小标签、普通粗体或平面淡入；主体字没有占据足够画面、没有明确落地动作或没有形成第一视觉锚点。
 - `1/2/3/4` 每出现一项就让人物跳位，或退化成四张独立圆角卡片墙。
 - 在没有明确需求时回退到深绿色、毛玻璃、SaaS 仪表盘式信息卡墙。
+- 七八分钟长片大部分时间只使用同一暖纸双栏、同一档案卡或同一背景明度，虽然文案不断变化却没有章节级视觉 reset。
+- 为了模仿 VOX/EK-VOX 堆叠无语义邮票、胶带、旧照片或知识插图，导致主结论超过 3 秒仍无法识别。
+- 逐帧方案只有“飞入、跳动、旋转”等形容词，没有第一可见帧、落地帧、稳定帧、最后可读帧和对应声音峰值。
 - 信息卡越界或文字溢出。
 - 中英基线明显不齐。
 - 透明层有黑/白毛边。

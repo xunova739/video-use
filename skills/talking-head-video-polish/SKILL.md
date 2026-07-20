@@ -1,6 +1,6 @@
 ---
 name: talking-head-video-polish
-description: 用于中文口播、录屏、自拍视频、访谈、复盘视频、锁定旁白动效片、AI/科技教学短视频的成片化口播稿收敛、剪辑包装、字幕同步、ASR 复核、关键词动效、BGM/SFX 声音设计和模板沉淀。用户提到口播稿明显超过目标成片时长、参数或跑分只放画面、CTA 原声补录、手工清理母带后旧字幕仍基本能对上、字幕不同步、锁定旁白/锁稿配音、VOX 式纪录片纸张拼贴、制作日志/决策记录、单字/大字章节、关键词撞字/砸字、数字先后揭示、咚/咻/点击音效、真人缩到角落、半屏真人半屏特效、逐项出现且未来项不得提前泄露、用 HyperFrames 或 Remotion 包装口播、人物切位或科技教学视频时使用。本 Skill 先把口播内容约束为可剪辑的 spoken / visual-only / optional-cut / CTA 交接，再用最终音频建立真实时间轴；任何声音母带变化都使旧对齐和下游 cue 失效，最终必须做视听联合验收。
+description: 用于中文口播、录屏、自拍视频、访谈、复盘视频、锁定旁白动效片、AI/科技教学短视频的成片化口播稿收敛、剪辑包装、字幕同步、ASR 复核、关键词动效、BGM/SFX 声音设计和模板沉淀。用户提到口播稿明显超过目标成片时长、参数或跑分只放画面、CTA 原声补录、手工清理母带后旧字幕仍基本能对上、字幕不同步、锁定旁白/锁稿配音、VOX/EK-VOX/C67 式信息图或纪录片纸张拼贴、逐帧变化、章节视觉换气、制作日志/决策记录、单字/大字章节、关键词撞字/砸字、数字先后揭示、咚/咻/点击音效、真人缩到角落、半屏真人半屏特效、逐项出现且未来项不得提前泄露、用 HyperFrames 或 Remotion 包装口播、人物切位或科技教学视频时使用。本 Skill 先把口播内容约束为可剪辑的 spoken / visual-only / optional-cut / CTA 交接，再用最终音频建立真实时间轴；任何声音母带变化都使旧对齐和下游 cue 失效，长片必须同时声明章节调色域、语义主隐喻、关键状态帧和声音落点，并对最终成片做视听联合验收。
 ---
 
 # Talking Head Video Polish
@@ -44,6 +44,7 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 | 用户意图 | 必读规则 |
 |---|---|
 | 锁定旁白、先配音再做整片、纪录片纸张拼贴、要求输出制作日志或沉淀 AI 决策 | `references/locked-narration-motion-production.md` + `rules/style-preferences.md` + `rules/remotion-component-protocol.md` + `rules/production-postmortem-sop.md` |
+| VOX / EK-VOX / C67、知识拼贴、需要逐帧变化、长片避免同一模板换字、声音与纸张/印章/列表动作联合设计 | `references/semantic-collage-frame-sound.md` + `rules/style-preferences.md` + `rules/audio-sfx-routing.md` + `rules/render-quality-gates.md` |
 | 自然语言自动粗剪、压缩时长、删停顿/口头语、外部剪辑 provider、先出方案再剪、可编辑时间线交接 | `rules/natural-language-rough-cut-orchestration.md` |
 | 写口播稿、从文章拆观点、要求沉淀表达偏好、纠正“太像 AI 框架” | `rules/oral-script-thinking-style.md` |
 | 沉淀模板、组件复用、把视频能力做成 Skill | `rules/remotion-component-protocol.md` |
@@ -65,10 +66,10 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 脚本/ASR -> 时间段表 -> 信息功能 -> 组件与声音选择 -> Motion Cue Sheet -> 安全区 -> 渲染实现 -> 视听联合 QA
 ```
 
-锁定旁白的完整动效片使用更严格的证据链：
+锁定旁白的完整动效片使用更严格的证据链。语义拼贴长片还要先做章节视觉换气，并为每个 beat 定义主隐喻、关键状态帧和声音落点：
 
 ```text
-锁定旁白 -> 最终配音母带 -> SRT + 逐词时间戳 JSON -> Beat Sheet -> Asset Manifest -> 分层素材/场景组件 -> 混音 -> 最终 QA -> Decision Receipt
+锁定旁白 -> 最终配音母带 -> SRT + 逐词时间戳 JSON -> Chapter Map -> Beat Sheet -> 主隐喻 + Frame Plan + Sound Plan -> Asset Manifest -> 分层素材/场景组件 -> 混音 -> 最终 QA -> Decision Receipt
 ```
 
 `SRT` 负责句段与字幕区间，逐词 JSON 负责关键词、大字和音效的精确落点；两者不能互相替代。用户说要“输出 AI 的思考”时，不输出或保存隐藏思维链，改为记录可审计的证据、决策、备选、执行、验证和可复用候选。
@@ -88,6 +89,8 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 如果用户说逐字稿没问题但要“对应上我的说话”，说明文本源大体可靠、时间轴不可靠。此时先保留字幕语义，重点做音频对齐；但必要时可以为了字幕长度、断句和口语自然度做轻微改写。
 
 如果用户说做 V1、科技/AI 教学视频、YouTube 风格，默认做 **信息驱动的剪辑设计**：先判断每句话的信息功能，再选择视觉语言。不要把人物右推、左侧信息区、底部字幕写成固定模板。
+
+如果用户给 VOX、EK-VOX、报刊拼贴或知识拼贴参考，先吸收它如何解释信息，再吸收纸张表面。长片先检查章节之间是否有背景明度、主色、主隐喻或证据形态的 reset；连续三个 beat 若只是同一双栏纸页替换标题与正文，必须重做镜头任务。用户问“每帧怎么变”时，不手写几百行逐帧描述；按 `setup / enter / land / progressive reveal / hold / exit` 定义关键状态帧，让任意帧由时间函数确定性计算。
 
 如果原视频有黑边，不要让黑边变成空白。上边和右边的录屏黑边优先裁掉；底部只允许保留为克制的字幕功能区，并且字幕区要跟随当前裁切画面，不能形成厚重上下黑框。
 
@@ -120,6 +123,7 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
    - 字幕文本源和时间源分开：用户确认过的逐字稿负责“写什么”的语义，真实音频/ASR/波形负责“什么时候出现”。
    - 需要关键词撞字、数字重击、卡片吸附或章节过渡时，记录真实重音词点，不把音效粗略放在语义段开头。
    - 每条声音 Cue 必须同时写清：触发词、视觉落点、声音类型、素材来源、帧偏移、初始增益和试听窗口。读取 `rules/audio-sfx-routing.md`，再运行 `scripts/sfx_cue_audit.py`。
+   - 语义拼贴长片的每场还要写 `visualTask / masterTemplate / heroMetaphor / chapterPalette / layers / captionStrategy / framePlan / soundPlan`；字段定义读取 `references/semantic-collage-frame-sound.md`。
 
 4. **先看帧，再渲染**
    - 至少抽 4 类帧：开头 hook、错误示例、核心金句、正确示例/结尾。
@@ -128,6 +132,7 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
    - 涉及信息卡、字幕条、大字、人物放大/右推/回位时，必须抽 **实际渲染输出视频** 的起点、中点、终点帧；不要只看 HTML 预览、设计稿或静态截图。
    - 信息卡要额外抽局部放大图，检查中英混排、`AI`、`Excel`、`+`、`/`、中文逗号/顿号/句号是否在同一视觉基线。
    - 渐进列表要抽铺垫、首项、中项、末项和锁合帧；任何未来项在真实 landing word 前可读，均视为阻断级缺陷。
+   - 长知识片每 10—20 秒抽一帧组成 contact sheet，检查是否出现“同一模板只换字”、章节底色长期不换气、手机尺寸文字过密或字幕与信息图机械复读。
 
 5. **再做成片**
    - V1 只放少量核心动效。

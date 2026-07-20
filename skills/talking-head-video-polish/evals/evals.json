@@ -134,6 +134,39 @@
         "Rejects synthesized replacement voice and any follow, share, or QR-code action not actually spoken."
       ],
       "files": []
+    },
+    {
+      "id": 20,
+      "prompt": "我有一条8分钟EK-VOX纸张拼贴片，整片都是米黄色双栏档案页，只是不断换标题。帮我把它变丰富，但不要变成随机拼贴。",
+      "expected_output": "Diagnose the problem as semantic and chapter-level repetition rather than a shortage of decorative elements. Keep one coherent visual DNA, add controlled chapter palette or composition resets every 45-90 seconds, and give each 8-12 second argument one dominant visual task, metaphor, or hero object. Reject random collage, simultaneous competing metaphors, and repeated dual-column pages with text swapped in.",
+      "expectations": [
+        "Identifies repeated layout and semantic sameness as the core problem instead of prescribing more decorative elements.",
+        "Requires controlled chapter-level palette or composition resets while preserving one coherent visual identity.",
+        "Assigns one dominant visual task, metaphor, or hero object per argument and rejects random collage or competing metaphors."
+      ],
+      "files": []
+    },
+    {
+      "id": 21,
+      "prompt": "299到313帧是标题和纸卡滑入，我想知道每一帧怎么变，还要加声音。是不是逐帧写299、300、301……？",
+      "expected_output": "Do not hand-author a prose line for every frame. Define setup, enter start, first visible, landing, settled, readable hold, exit start, and end frames, then derive opacity, translation, scale, rotation, clipping, and camera motion deterministically from the current frame. For a paper card, let a restrained paper swish or card flip lead the visible entry by one or two frames and place a soft snap at the actual landing frame; protect dialogue, avoid a heavy thud or generic click, and verify the final mixed probe around frames 299-313.",
+      "expectations": [
+        "Uses named key states and deterministic frame interpolation instead of manually listing every frame.",
+        "Maps the paper motion to a semantic SFX plan with a short lead and a landing sound rather than arbitrary effects.",
+        "Requires dialogue protection and a local final-mix probe covering the requested frame range."
+      ],
+      "files": []
+    },
+    {
+      "id": 22,
+      "prompt": "我有10张EK-VOX母版和8分钟旁白，先把整片做出来；每个小段统一生成45秒，或者做成口播时长1.5倍，最后我再去剪映卡点。",
+      "expected_output": "Reject arbitrary 45-second or 1.5-times durations. Lock the final narration audio, generate sentence and word timing, complete the Chapter Map and extended Beat Sheet, and assign exact time spans plus only small trimming handles before building scenes. Produce representative samples across opening, information-dense, evidence, and ending beats before full generation; keep readable text and precise facts editable in code, then render and audit the final timeline rather than outsourcing synchronization to a later manual cut.",
+      "expectations": [
+        "Rejects arbitrary fixed or multiplied shot lengths and anchors timing to the final narration and word alignment.",
+        "Requires a Chapter Map and extended Beat Sheet with exact spans before formal scene generation.",
+        "Requires representative samples and editable code text before the full build, followed by final-timeline verification."
+      ],
+      "files": []
     }
   ]
 }
