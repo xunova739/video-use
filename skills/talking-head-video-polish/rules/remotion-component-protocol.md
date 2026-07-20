@@ -20,6 +20,8 @@
 ```json
 {
   "component": "WrongVsRight",
+  "intentId": "script-04",
+  "sourceLine": "这个项目到底要做什么",
   "start": 4.2,
   "duration": 3.5,
   "track": "overlay-main",
@@ -37,9 +39,24 @@
     "hold": "stable",
     "exit": "soft-fade"
   },
+  "revealPolicy": {
+    "mode": "landing-word",
+    "landingWords": [
+      {"text": "需求", "timeS": 4.8},
+      {"text": "业务逻辑", "timeS": 5.7}
+    ],
+    "futureItemsMounted": false
+  },
   "qa": ["text-fit", "face-clear", "caption-not-duplicated"]
 }
 ```
+
+字段最小语义：
+
+- `intentId`：必填、项目内唯一的稳定字符串，连接原稿/画面要求与最终场景。
+- `sourceLine`：必填，填写锁定旁白原句、原稿行号或画面要求 ID；不能只写概括后的新文案。
+- `revealPolicy`：仅渐进列表和关键词揭示必填；`mode` 只取 `setup / landing-word / hold`，`landingWords` 按显示顺序记录文字与逐词时间，`futureItemsMounted` 必须为 `false`。
+- `voiceSource / spokenActions / finalHold`：仅 `OutroCTA` 必填；无 CTA 的普通组件填 `N/A`，不要制造空的 CTA 记录。
 
 ## 基础组件库
 
@@ -53,7 +70,7 @@
 | `ThesisLine` | 主论点 / 金句 | 大字逐行 |
 | `StagedKeywordPunch` | 铺垫先出、核心数字/关键词到真实起音才冲击揭示 | Hero Type + whoosh/snap/impact |
 | `WrongVsRight` | 错误与正确需求对比 | 左侧或空白墙面信息卡 |
-| `StepList` | 三步法 / 四字段清单 | 大号编号 + 直接文字逐项出现；芯片/卡片可选 |
+| `StepList` | 三步法 / 四字段清单 | 大号编号 + 直接文字逐项出现；每项绑定 landing word，未来项不挂载；芯片/卡片可选 |
 | `DataCard` | 数据、指标、结论 | 紧凑卡片 |
 | `ScreenshotCallout` | 录屏标注 | 半透明框 / 箭头 / 高亮 |
 | `HumanPiP` | 证据或大字场景里保留真人 | 左下/右下连续人物视频 |
@@ -64,7 +81,7 @@
 | `FaceSafeOverlay` | 人物旁边的信息叠层 | 自动避开脸、嘴、手势 |
 | `TransparentSticker` | 可复用透明动效贴片 | WebM/ProRes alpha |
 | `LongVideoChapter` | 长视频段落装配 | Master timeline |
-| `OutroCTA` | 结尾总结 / 引导 | 人物回主 + 一句结论 |
+| `OutroCTA` | 结尾总结 / 引导 | 绑定锁稿或批准原声 CTA；动作只响应真正说出口的词，并保留尾画 hold |
 
 ### 纪录片纸张拼贴组件
 
@@ -80,6 +97,10 @@
 - `ForegroundTearWipe`：由前景纸片遮挡完成的场景切换。
 
 每个新组件在项目日志中保存一份 **Component Receipt**：触发信息功能、输入 props、时间证据、视觉落点、失败降级、抽帧/音频验证和是否值得提升到共享组件。不要用“做出来了”替代复用判断。
+
+`StepList` / `ProgressiveList` 还必须保存铺垫帧、每个 landing word 前一帧、首次可见帧和最终锁合帧。逐帧记录 `visibleItems`：前一帧不得包含新项，首次可见帧必须包含新项。OCR 识别不稳定时可人工复核，但必须写明帧号和可见项，不能只写“看起来正常”。未讲到的项目不能仅靠低透明度、遮罩或移出画面隐藏；它在首次落点前不应挂载为可读内容。
+
+`OutroCTA` 必须声明 `voiceSource`、`spokenActions` 和 `finalHold`。画面按钮、印章和引导词只能来自 `spokenActions`；没有说“关注、转发、扫码”，组件就不能自行补齐平台套路。
 
 ## Remotion 思想到 HyperFrames 的翻译
 

@@ -41,7 +41,7 @@ These are the things where deviation produces silent failures or broken output. 
 6. **Never cut inside a word.** Snap every cut edge to a word boundary from the ASR transcript.
 7. **Pad every cut edge.** Working window: 30–200ms. Hosted ASR timestamps can drift 50–100ms — padding absorbs the drift. Tighter for fast-paced, looser for cinematic.
 8. **Word-level verbatim ASR only.** Never SRT/phrase mode (loses sub-second gap data). Never normalized fillers (loses editorial signal).
-9. **Cache transcripts per source.** Never re-transcribe unless the source file itself changed.
+9. **Cache transcripts per source hash.** Never re-transcribe an unchanged source. If the media hash changes—even after a small manual breath/noise trim—the old transcript, EDL offsets, master SRT, word cues and animation timing are stale and must be rebuilt from the changed source; do not patch only the visibly wrong lines.
 10. **Parallel sub-agents for multiple animations.** Never sequential. Spawn N at once via the `Agent` tool; total wall time ≈ slowest one.
 11. **Strategy confirmation before execution.** Never touch the cut until the user has approved the plain-English plan.
 12. **All session outputs in `<videos_dir>/edit/`.** Never write inside the `video-use/` project directory.
