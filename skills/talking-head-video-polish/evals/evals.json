@@ -167,6 +167,39 @@
         "Requires representative samples and editable code text before the full build, followed by final-timeline verification."
       ],
       "files": []
+    },
+    {
+      "id": 23,
+      "prompt": "参数蒙太奇里明明有BGM和四个音效，但最终成片听起来像完全没声音。前后人声平均约-18dB，这五秒只有-31.5dB。是不是再加一个音效就行？",
+      "expected_output": "Treat the roughly 13.5 dB final-mix drop as an accidental continuity failure even though tracks exist. Measure the encoded before, montage, and after windows; raise only the local BGM or chapter bed with short ramps, retune source-aware SFX to visible landings, and verify a probe including adjacent dialogue. Do not restore deleted narration, synthesize TTS, raise the whole-film BGM, or declare success from timeline track presence.",
+      "expectations": [
+        "Diagnoses the encoded relative level drop rather than track absence as the primary failure.",
+        "Uses local BGM automation with short ramps and source-aware semantic SFX instead of global gain or additional random effects.",
+        "Requires a final encoded probe containing before, montage, and after dialogue and rejects TTS or restored narration."
+      ],
+      "files": []
+    },
+    {
+      "id": 24,
+      "prompt": "Beat Sheet写的是封条解除后长任务纸轨向前展开，但最终画面还是左标题右档案卡。JSON字段已经写对了，算完成了吗？",
+      "expected_output": "Treat this as a Beat-Sheet-to-render contract drift and a blocking failure. Inspect the actual component routing and fallback behavior, replace the generic dossier with the declared semantic hero, and compare first-visible, landing, and settled frames from the final render against mainVisual, heroMetaphor, framePlan, and soundPlan. Do not accept correct JSON as evidence that the rendered scene is correct.",
+      "expectations": [
+        "Identifies divergence between declared visual intent and the actual routed component as a blocking contract failure.",
+        "Requires inspecting component mapping and fallback behavior rather than only editing Beat Sheet text.",
+        "Requires final-render evidence frames that match the declared semantic hero, frame plan, and sound plan."
+      ],
+      "files": []
+    },
+    {
+      "id": 25,
+      "prompt": "旧Remotion工程把gainDb写成Math.pow(10, (gainDb - 5) / 20)。我想改成直接使用gainDb，是不是改一行代码就行？",
+      "expected_output": "Make the gain contract explicit, but do not silently make every existing cue 5 dB louder. Record the old effective gain, change the formula, migrate untouched cue values to preserve their rendered level, retune only the requested cues, and re-render representative light, heavy, dialogue-overlap, and no-dialogue probes. Reject a one-line global change without cue migration and final-mix verification.",
+      "expectations": [
+        "Defines gainDb as the real documented mixer gain and rejects hidden offsets.",
+        "Requires migrating untouched cue values so a formula correction does not change the whole film by 5 dB.",
+        "Requires representative final-mix probes after migration instead of trusting the code change."
+      ],
+      "files": []
     }
   ]
 }

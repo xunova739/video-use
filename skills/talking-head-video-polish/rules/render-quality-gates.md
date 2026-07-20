@@ -9,6 +9,7 @@
 - 画布尺寸、fps、总时长来自源视频/音频/字幕，不是凭感觉写死。
 - 所有组件都有 start、duration、track、safeArea、qa。
 - 语义拼贴长片已经完成 Chapter Map；每场都有 `visualTask / masterTemplate / heroMetaphor / chapterPalette / framePlan`，有声音动作时还有 `soundPlan`。
+- Beat Sheet 声明的 `component / mainVisual / heroMetaphor` 已与真实组件路由核对；不存在字段写路线、终端、门禁或断裂链条，最终却回退到通用档案页的情况。
 - 字体文件可用，字体 fallback 不会改变布局。
 - 字幕、章节大字、逐项清单和必要信息卡的最长文本已做 fit check。
 - 透明叠层的尺寸、fps、时长与主视频一致。
@@ -40,6 +41,7 @@
 - 透明叠层首尾帧。
 - 用户点名的时间点。
 - 长片每 10—20 秒一帧的全片 contact sheet；检查连续三个 beat 是否只是同一模板换字、章节是否长期停留在同一低对比底色、主隐喻是否真正随论点变化。
+- 无对白蒙太奇必须连同前后对白一起测量和试听；若最终编码片段相对前后突然下降约 8 dB 以上，必须证明这是明确的导演留白，否则按声音连续性失败处理。
 - 每个有动画的组件至少抽 `setupFrame / firstVisibleFrame / landingFrame / settledFrame / lastReadableFrame`；退场有内容遮挡风险时再抽 `exitStartFrame / endFrame`。
 
 如果使用 HyperFrames：
