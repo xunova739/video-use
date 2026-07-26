@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safe Eagle library inventory, bootstrap, metadata updates, and duplicate checks."""
+"""Safe Eagle inventory, folder setup, imports, metadata updates, and duplicate checks."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import json
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -43,7 +44,31 @@ MANAGED_TAG_PREFIXES = (
     "来源/",
     "主题/",
     "用途/",
+    "作品属性/",
 )
+IMPORT_ITEM_FIELDS = (
+    "path",
+    "name",
+    "website",
+    "annotation",
+    "tags",
+    "star",
+    "modificationTime",
+)
+MEDIA_EXTENSIONS = {
+    ".aac",
+    ".avi",
+    ".flac",
+    ".m4a",
+    ".m4v",
+    ".mkv",
+    ".mov",
+    ".mp3",
+    ".mp4",
+    ".ogg",
+    ".wav",
+    ".webm",
+}
 ANNOTATION_START = "[eagle-shot-library]"
 ANNOTATION_END = "[/eagle-shot-library]"
 
@@ -107,6 +132,17 @@ class EagleAPI:
         if star is not None:
             payload["star"] = star
         self.request("POST", "/api/item/update", payload)
+
+    def add_from_paths(
+        self, items: list[dict[str, Any]], folder_id: str | None = None
+    ) -> list[str]:
+        payload: dict[str, Any] = {"items": items}
+        if folder_id:
+            payload["folderId"] = folder_id
+        data = self.request("POST", "/api/item/addFromPaths", payload)["data"]
+        if not isinstance(data, list) or not all(isinstance(item_id, str) for item_id in data):
+            raise RuntimeError(f"Eagle 导入返回了无法识别的 item ID: {data!r}")
+        return data
 
 
 def hash_file(path: Path, block_size: int = 8 * 1024 * 1024) -> str:
@@ -238,6 +274,168 @@ def ensure_folders(api: EagleAPI, apply: bool) -> list[dict[str, str]]:
     return created
 
 
+def resolve_import_folder(
+    api: EagleAPI, manifest: dict[str, Any]
+) -> tuple[str | None, str | None]:
+    folder_id = manifest.get("folder_id") or manifest.get("folderId")
+    folder_path = manifest.get("folder_path")
+    if folder_id and folder_path:
+        raise RuntimeError("导入清单不能同时设置 folder_id 和 folder_path。")
+    folders = flatten_folders(api.list_folders())
+    if folder_id:
+        if str(folder_id) not in {str(folder["id"]) for folder in folders.values()}:
+            raise RuntimeError(f"Eagle folder ID 不存在: {folder_id}")
+        return str(folder_id), None
+    if not folder_path:
+        raise RuntimeError(
+            "导入清单必须设置 folder_path；未知素材使用 00-收件箱。"
+        )
+
+    folder = folders.get(str(folder_path))
+    if not folder:
+        raise RuntimeError(
+            f"Eagle 目录不存在: {folder_path}。先运行 bootstrap-folders。"
+        )
+    return str(folder["id"]), str(folder_path)
+
+
+def prepare_import_items(
+    manifest: dict[str, Any], library_root: Path
+) -> list[dict[str, Any]]:
+    library_root = library_root.resolve()
+    raw_items = manifest.get("items")
+    if not isinstance(raw_items, list) or not raw_items:
+        raise RuntimeError("导入清单必须包含非空 items 数组。")
+
+    prepared: list[dict[str, Any]] = []
+    for index, raw in enumerate(raw_items):
+        if not isinstance(raw, dict):
+            raise RuntimeError(f"items[{index}] 必须是对象。")
+        source_value = raw.get("path")
+        name = raw.get("name")
+        if not isinstance(source_value, str) or not source_value:
+            raise RuntimeError(f"items[{index}].path 必须是绝对文件路径。")
+        if not isinstance(name, str) or not name.strip():
+            raise RuntimeError(f"items[{index}].name 不能为空。")
+
+        source_input = Path(source_value).expanduser()
+        if not source_input.is_absolute():
+            raise RuntimeError(f"items[{index}].path 必须是绝对文件路径。")
+        source = source_input.resolve()
+        if not source.is_file():
+            raise RuntimeError(f"待导入文件不存在: {source}")
+        if source.is_relative_to(library_root):
+            raise RuntimeError(f"拒绝重新导入 Eagle 库内文件: {source}")
+
+        tags = raw.get("tags")
+        if tags is not None and (
+            not isinstance(tags, list)
+            or not all(isinstance(tag, str) and tag for tag in tags)
+        ):
+            raise RuntimeError(f"items[{index}].tags 必须是非空字符串数组。")
+        annotation = raw.get("annotation")
+        if annotation is not None and not isinstance(annotation, str):
+            raise RuntimeError(f"items[{index}].annotation 必须是字符串。")
+        website = raw.get("website")
+        if website is not None and not isinstance(website, str):
+            raise RuntimeError(f"items[{index}].website 必须是字符串。")
+        star = raw.get("star")
+        if star is not None and (not isinstance(star, int) or not 1 <= star <= 5):
+            raise RuntimeError(f"items[{index}].star 必须是 1–5 的整数。")
+        modification_time = raw.get("modificationTime")
+        if modification_time is not None and not isinstance(modification_time, int):
+            raise RuntimeError(
+                f"items[{index}].modificationTime 必须是毫秒整数。"
+            )
+
+        item = {
+            key: raw[key]
+            for key in IMPORT_ITEM_FIELDS
+            if key in raw and raw[key] is not None
+        }
+        item["path"] = str(source)
+        item["name"] = name.strip()
+        prepared.append(item)
+    return prepared
+
+
+def wait_for_imported_item(
+    api: EagleAPI,
+    library_root: Path,
+    item_id: str,
+    attempts: int = 20,
+    delay_seconds: float = 0.1,
+) -> tuple[dict[str, Any], Path]:
+    last_error: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            item = api.item_info(item_id)
+            media_path = media_path_for_item(library_root, item)
+            return item, media_path
+        except (OSError, RuntimeError, KeyError) as exc:
+            last_error = exc
+            if attempt + 1 < attempts:
+                time.sleep(delay_seconds)
+    raise RuntimeError(f"Eagle 导入后无法定位媒体副本 {item_id}: {last_error}")
+
+
+def verify_imported_copy(
+    api: EagleAPI,
+    library_root: Path,
+    source: Path,
+    item_id: str,
+    expected_folder_id: str | None,
+    expected_item: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    item, eagle_path = wait_for_imported_item(api, library_root, item_id)
+    expected = expected_item or {}
+    probe_required = source.suffix.lower() in MEDIA_EXTENSIONS
+    source_probe = probe_media(source) if probe_required else {"ok": True}
+    eagle_probe = probe_media(eagle_path) if probe_required else {"ok": True}
+    source_hash = hash_file(source)
+    eagle_hash = hash_file(eagle_path)
+    checks = {
+        "item_exists": item.get("id") == item_id,
+        "size_matches": (
+            source.stat().st_size == eagle_path.stat().st_size == item.get("size")
+        ),
+        "sha256_matches": source_hash == eagle_hash,
+        "source_probe_ok": source_probe["ok"],
+        "eagle_probe_ok": eagle_probe["ok"],
+        "folder_matches": (
+            expected_folder_id is None
+            or expected_folder_id in item.get("folders", [])
+        ),
+        "name_matches": (
+            "name" not in expected or item.get("name") == expected["name"]
+        ),
+        "tags_match": (
+            "tags" not in expected or item.get("tags", []) == expected["tags"]
+        ),
+        "annotation_matches": (
+            "annotation" not in expected
+            or item.get("annotation", "") == expected["annotation"]
+        ),
+        "star_matches": (
+            "star" not in expected or item.get("star") == expected["star"]
+        ),
+        "website_matches": (
+            "website" not in expected
+            or item.get("url", "") == expected["website"]
+        ),
+    }
+    return {
+        "id": item_id,
+        "source": str(source),
+        "eagle_path": str(eagle_path),
+        "source_sha256": source_hash,
+        "eagle_sha256": eagle_hash,
+        "checks": checks,
+        "probe_required": probe_required,
+        "verified": all(checks.values()),
+    }
+
+
 def command_inventory(args: argparse.Namespace) -> int:
     api = EagleAPI(args.api)
     library = api.library_info()
@@ -329,6 +527,81 @@ def command_apply_manifest(args: argparse.Namespace) -> int:
     return 0
 
 
+def command_import_items(args: argparse.Namespace) -> int:
+    api = EagleAPI(args.api)
+    library = api.library_info()
+    library_root = Path(library["library"]["path"]).resolve()
+    manifest = json.loads(Path(args.manifest).read_text())
+    folder_id, folder_path = resolve_import_folder(api, manifest)
+    items = prepare_import_items(manifest, library_root)
+
+    preflight: list[dict[str, Any]] = []
+    for item in items:
+        source = Path(item["path"])
+        probe_required = source.suffix.lower() in MEDIA_EXTENSIONS
+        probe = probe_media(source) if probe_required else {"ok": True}
+        if not probe["ok"]:
+            raise RuntimeError(
+                f"待导入媒体无法通过 ffprobe: {source}: {probe['error']}"
+            )
+        preflight.append(
+            {
+                "path": str(source),
+                "name": item["name"],
+                "size": source.stat().st_size,
+                "sha256": hash_file(source),
+                "probe_required": probe_required,
+                "probe": probe,
+            }
+        )
+
+    if not args.apply:
+        print(
+            json.dumps(
+                {
+                    "apply": False,
+                    "library": str(library_root),
+                    "folder_id": folder_id,
+                    "folder_path": folder_path,
+                    "planned": preflight,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+
+    item_ids = api.add_from_paths(items, folder_id)
+    if len(item_ids) != len(items):
+        raise RuntimeError(
+            f"Eagle 返回 {len(item_ids)} 个 item ID，但清单包含 {len(items)} 项。"
+        )
+    verified = [
+        verify_imported_copy(
+            api,
+            library_root,
+            Path(item["path"]),
+            item_id,
+            folder_id,
+            item,
+        )
+        for item, item_id in zip(items, item_ids)
+    ]
+    result = {
+        "apply": True,
+        "library": str(library_root),
+        "folder_id": folder_id,
+        "folder_path": folder_path,
+        "item_ids": item_ids,
+        "verified": verified,
+        "all_verified": all(entry["verified"] for entry in verified),
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if not result["all_verified"]:
+        raise RuntimeError("Eagle 导入已完成，但至少一个副本未通过验收。")
+    return 0
+
+
 def command_verify_duplicate(args: argparse.Namespace) -> int:
     api = EagleAPI(args.api)
     library = api.library_info()
@@ -384,6 +657,11 @@ def build_parser() -> argparse.ArgumentParser:
     manifest.add_argument("manifest")
     manifest.add_argument("--apply", action="store_true")
     manifest.set_defaults(func=command_apply_manifest)
+
+    import_items = subparsers.add_parser("import-items")
+    import_items.add_argument("manifest")
+    import_items.add_argument("--apply", action="store_true")
+    import_items.set_defaults(func=command_import_items)
 
     verify = subparsers.add_parser("verify-duplicate")
     verify.add_argument("--source", required=True)
