@@ -12,13 +12,14 @@
 
 | 层级 | 入口 | 负责什么 | 不负责什么 |
 |---|---|---|---|
+| 素材与镜头资产 | [`skills/eagle-shot-library`](./skills/eagle-shot-library/) | Eagle 入库、迁移验收、单动效拆解、复刻评分、镜头卡回写与复用路由 | 实际时间线剪辑、把 Eagle 当代码仓库 |
 | 内容纸剪 | [`skills/interview-verbatim-cut`](./skills/interview-verbatim-cut/) | 访谈主题、原句溯源、逐字纸剪、叙事与语用风险审计 | 真实媒体切割、视觉包装 |
 | 媒体执行 | [`SKILL.md`](./SKILL.md) + `helpers/` | ASR、EDL、多素材重排、FFmpeg 切割、字幕时间重算与渲染 QA | 替用户决定访谈主题或品牌叙事 |
 | 成片包装 | [`skills/talking-head-video-polish`](./skills/talking-head-video-polish/) | 字幕视觉、信息卡、画中画、动效、BGM/SFX 与成片验收 | 改写原话或替代媒体执行 |
 | 数学/图解动效 | [`skills/manim-video`](./skills/manim-video/) | 可复用 Manim 场景与渲染规则 | 主剪辑时间线 |
 | 项目型工作台 | [`skills/cyxj-hyperframes-workbench`](./skills/cyxj-hyperframes-workbench/) / [`skills/cyxj-remotion-starter`](./skills/cyxj-remotion-starter/) | 选择和启动完整 HyperFrames 或 Remotion 工程 | 把第三方工作台拆成无依赖的散装 skill |
 
-默认主线是：`interview-verbatim-cut → video-use → talking-head-video-polish`。只有明确需要完整 React 视频工程时才转到 Remotion starter；只有需要官方 HyperFrames 组件、案例或项目工作台时才转到 HyperFrames workbench。两者是可选执行器，不会因为安装了本仓库就被默认启用。
+当 Eagle 是素材真源时，默认主线是：`eagle-shot-library → interview-verbatim-cut → video-use → talking-head-video-polish`。不需要建库或镜头复用时可直接从纸剪/媒体执行开始。只有明确需要完整 React 视频工程时才转到 Remotion starter；只有需要官方 HyperFrames 组件、案例或项目工作台时才转到 HyperFrames workbench。两者是可选执行器，不会因为安装了本仓库就被默认启用。
 
 > 上游 `browser-use/video-use` 提供通用执行基础；本仓库保留其 MIT 许可证，并维护面向中文口播、访谈与本地工作台的扩展。
 
@@ -72,6 +73,7 @@ ln -sfn ~/Developer/video-use ~/.claude/skills/video-use        # Claude Code
 # Optional: expose the specialized entries individually to Codex
 ln -sfn ~/Developer/video-use/skills/interview-verbatim-cut ~/.codex/skills/interview-verbatim-cut
 ln -sfn ~/Developer/video-use/skills/talking-head-video-polish ~/.codex/skills/talking-head-video-polish
+ln -sfn ~/Developer/video-use/skills/eagle-shot-library ~/.codex/skills/eagle-shot-library
 ln -sfn ~/Developer/video-use/skills/cyxj-hyperframes-workbench ~/.codex/skills/cyxj-hyperframes-workbench
 ln -sfn ~/Developer/video-use/skills/cyxj-remotion-starter ~/.codex/skills/cyxj-remotion-starter
 
