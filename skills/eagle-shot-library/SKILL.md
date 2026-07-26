@@ -71,15 +71,33 @@ python3 scripts/eagle_library.py bootstrap-folders --apply
 
 ## Phase 2：导入与迁移验收
 
+### 常规导入不要重复查 API 文档
+
+新文件批量入库统一使用脚本封装，不要每次临时拼
+`/api/item/addFromPath(s)` 请求：
+
+```bash
+python3 scripts/eagle_library.py import-items /absolute/import.json
+python3 scripts/eagle_library.py import-items /absolute/import.json --apply
+```
+
+清单优先写可读的 `folder_path`，脚本负责解析当前库的 folder ID、过滤允许字段、
+调用官方 API，并在导入后检查 item、目录、大小、SHA-256 和 `ffprobe`。清单格式、
+封装端点和失败恢复见
+[references/eagle-api-contract.md](references/eagle-api-contract.md)。
+
+只有 Eagle 返回未覆盖错误、客户端升级后集成验证失败，或需求超出当前封装时，
+才重新查官方文档并同步更新参考页和测试。正常导入只运行脚本。
+
 ### 新素材默认流程
 
-1. 通过 Eagle 应用或官方 `/api/item/addFromPath(s)` 导入。
-2. 读取新 item，确认大小、扩展名和媒体时长。
-3. 给原文件和 Eagle 副本计算 SHA-256。
-4. 用 `ffprobe` 确认 Eagle 副本可读取。
-5. 给条目添加 `资产类型/*`、`状态/*`、`来源/*`、`作品属性/*` 标签，并按
+1. 准备包含 `folder_path`、绝对 `path`、名称、标签、备注和可选星级的导入清单。
+2. 先运行 `import-items` 预演，确认目标库、目录和文件探测结果。
+3. 增加 `--apply` 导入；脚本读取新 item 并自动完成大小、SHA-256、目录和媒体探测
+   验收。
+4. 给条目添加 `资产类型/*`、`状态/*`、`来源/*`、`作品属性/*` 标签，并按
    备注模板填写完整履历；未知字段写 `待确认`，不留空、不猜测。
-6. 只有四项全部通过，才允许清理原文件：
+5. 只有四项全部通过，才允许清理原文件：
    - Eagle item 存在；
    - 字节大小一致；
    - SHA-256 一致；
