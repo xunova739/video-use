@@ -114,7 +114,7 @@ The LLM never watches the video. It **reads** it — through two layers that tog
   <img src="static/timeline-view.svg" alt="timeline_view composite — filmstrip + speaker track + waveform + word labels + silence-gap cut candidates" width="100%">
 </p>
 
-**Layer 1 — Audio transcript (always loaded).** One hosted ASR call per source gives word-level timestamps; the helper prefers Doubao ASR for Chinese material when `DOUBAO_API_KEY` is set, and can fall back to ElevenLabs Scribe. All takes pack into a single ~12KB `takes_packed.md` — the LLM's primary reading view.
+**Layer 1 — Audio transcript (always loaded).** One hosted ASR call per source gives word-level timestamps; the helper prefers Doubao ASR for Chinese material when `DOUBAO_API_KEY` is set, and can fall back to ElevenLabs Scribe. All takes pack into a single ~12KB `takes_packed.md` — the LLM's primary reading view. A Tongyi Tingwu SRT may be imported with `skills/talking-head-video-polish/scripts/tingwu_srt_bridge.py` as a segment-level review source and compared with normalized ASR JSON, but it never becomes a word-level cut source automatically.
 
 ```
 ## C0103  (duration: 43.0s, 8 phrases)

@@ -1,6 +1,6 @@
 ---
 name: talking-head-video-polish
-description: 用于中文口播、录屏、自拍视频、访谈、复盘视频、锁定旁白动效片、AI/科技教学短视频的成片化口播稿收敛、剪辑包装、字幕同步、ASR 复核、关键词动效、BGM/SFX 声音设计和模板沉淀。用户提到口播稿明显超过目标成片时长、参数或跑分只放画面、CTA 原声补录、手工清理母带后旧字幕仍基本能对上、字幕不同步、锁定旁白/锁稿配音、VOX/EK-VOX/C67 式信息图或纪录片纸张拼贴、逐帧变化、章节视觉换气、制作日志/决策记录、单字/大字章节、关键词撞字/砸字、数字先后揭示、咚/咻/点击音效、真人缩到角落、半屏真人半屏特效、逐项出现且未来项不得提前泄露、用 HyperFrames 或 Remotion 包装口播、人物切位或科技教学视频时使用。本 Skill 先把口播内容约束为可剪辑的 spoken / visual-only / optional-cut / CTA 交接，再用最终音频建立真实时间轴；任何声音母带变化都使旧对齐和下游 cue 失效，长片必须同时声明章节调色域、语义主隐喻、关键状态帧和声音落点，并对最终成片做视听联合验收。
+description: 用于中文口播、录屏、自拍视频、访谈、复盘视频、锁定旁白动效片、AI/科技教学短视频的成片化口播稿收敛、剪辑包装、字幕同步、ASR 复核、通义听悟 SRT 导入与本地/豆包交叉校验、关键词动效、BGM/SFX 声音设计和模板沉淀。用户提到通义听悟、听悟转写、网页转写下载 SRT、本地 Whisper 与在线字幕对照、口播稿明显超过目标成片时长、参数或跑分只放画面、CTA 原声补录、手工清理母带后旧字幕仍基本能对上、字幕不同步、锁定旁白/锁稿配音、VOX/EK-VOX/C67 式信息图或纪录片纸张拼贴、逐帧变化、章节视觉换气、制作日志/决策记录、单字/大字章节、关键词撞字/砸字、数字先后揭示、咚/咻/点击音效、真人缩到角落、半屏真人半屏特效、逐项出现且未来项不得提前泄露、用 HyperFrames 或 Remotion 包装口播、人物切位或科技教学视频时使用。本 Skill 先把口播内容约束为可剪辑的 spoken / visual-only / optional-cut / CTA 交接，再用最终音频建立真实时间轴；任何声音母带变化都使旧对齐和下游 cue 失效，长片必须同时声明章节调色域、语义主隐喻、关键状态帧和声音落点，并对最终成片做视听联合验收。
 ---
 
 # Talking Head Video Polish
@@ -43,6 +43,7 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 
 | 用户意图 | 必读规则 |
 |---|---|
+| 通义听悟网页转写、下载 SRT、与本地 Whisper/豆包对照 | `references/tingwu-srt-workflow.md` |
 | 锁定旁白、先配音再做整片、纪录片纸张拼贴、要求输出制作日志或沉淀 AI 决策 | `references/locked-narration-motion-production.md` + `rules/style-preferences.md` + `rules/remotion-component-protocol.md` + `rules/production-postmortem-sop.md` |
 | VOX / EK-VOX / C67、知识拼贴、需要逐帧变化、长片避免同一模板换字、声音与纸张/印章/列表动作联合设计 | `references/semantic-collage-frame-sound.md` + `rules/style-preferences.md` + `rules/audio-sfx-routing.md` + `rules/render-quality-gates.md` |
 | 自然语言自动粗剪、压缩时长、删停顿/口头语、外部剪辑 provider、先出方案再剪、可编辑时间线交接 | `rules/natural-language-rough-cut-orchestration.md` |
@@ -114,6 +115,7 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
    - 如果用户已确认逐字稿正确，ASR 只作为时间参考，不把 ASR 误识别词直接写回字幕。
    - 如果已安装 `video-use`，它可以提供逐词时间戳和剪辑 QA。当前 `auto` 在豆包凭据可用时优先豆包，ElevenLabs Scribe 是 fallback；两者都不可用时仍可使用 `timeline_view.py` 做胶片条 + 波形检查，不要假装已完成转写。
    - 复盘类音视频默认用“本地 Whisper + 豆包”双路对照：本地负责免费快速基线，豆包负责中文/业务词主对照。ElevenLabs 不作为第三路全量串行默认项，只作为更尖的逐词校验器，与豆包或本地其中一路配对，用于有争议片段、逐词剪点或字幕卡点。
+   - 用户提供通义听悟 SRT 或要求使用听悟时，读取 `references/tingwu-srt-workflow.md`，运行 `scripts/tingwu_srt_bridge.py`。听悟只作为句段级校对来源；不得写入 `words[]`、不得自动成为逐词剪点主时间源、不得静默覆盖用户确认文本。
    - FunASR 已做隔离 A/B 测试：Paraformer 在当前口播样本中出现重复字、`AI` 和业务词错位，不建议替换默认 Whisper；SenseVoiceSmall 可作为实验性本地对照，但默认不启用。当前默认仍是 `Whisper + 豆包`。
 
 3. **做同步表**
