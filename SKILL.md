@@ -21,6 +21,7 @@ description: Edit any video by conversation. Transcribe, cut, color grade, gener
 
 | Need | Read first | Handoff back to `video-use` |
 |---|---|---|
+| Eagle 素材入库、迁移验收、镜头拆解、复刻评分或镜头库回写 | [`skills/eagle-shot-library/SKILL.md`](./skills/eagle-shot-library/SKILL.md) | 已验证的素材入口、单镜头候选与代码化交接 |
 | Source-traceable interview, customer story, paper edit, or no-rewrite constraint | [`skills/interview-verbatim-cut/SKILL.md`](./skills/interview-verbatim-cut/SKILL.md) | Anchored paper edit and review findings |
 | Talking-head captions, cards, PIP, sound design, visual language, or final packaging | [`skills/talking-head-video-polish/SKILL.md`](./skills/talking-head-video-polish/SKILL.md) | Time-coded visual and audio cue sheet |
 | Mathematical or diagram animation | [`skills/manim-video/SKILL.md`](./skills/manim-video/SKILL.md) | Rendered slot asset |

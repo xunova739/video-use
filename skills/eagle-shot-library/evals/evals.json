@@ -1,0 +1,25 @@
+{
+  "skill_name": "eagle-shot-library",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我已经把一批视频拖进 Eagle 了，帮我按镜头库的方法整理；原目录里的重复文件确认安全后移到废纸篓。",
+      "expected_output": "先盘点 Eagle；建立生命周期目录与维度标签；逐项做 item、大小、SHA-256、ffprobe 四重校验；只把通过项移入废纸篓。"
+    },
+    {
+      "id": 2,
+      "prompt": "把这条 20 分钟参考视频拆成一个动效一段，找出最值得用 Remotion 复刻的镜头，然后写回我的 Eagle。",
+      "expected_output": "保留原视频；输出带 item ID 与时间码的单动效切片；按六维评分；高分项进入代码化交接；写回状态、星级和镜头卡位置。"
+    },
+    {
+      "id": 3,
+      "prompt": "用 video-shotcraft 的 spotlight-hero-card 给我的产品页面做一个特写。",
+      "expected_output": "把明确卡名的 Remotion 实现路由给 video-shotcraft；eagle-shot-library 只负责来源、预览和复刻结果的入库回写。"
+    },
+    {
+      "id": 4,
+      "prompt": "这 7 个镜头已经在 edit/shot-library-ingest 里了，批量导入 Eagle 的高复刻价值目录，标签、备注和星级都在清单里。别每次再去查 Eagle API 文档。",
+      "expected_output": "使用 import-items 先预演再 --apply；通过 folder_path 解析目录；导入后自动核对 item、目录、大小、SHA-256 和媒体 ffprobe；只有契约失配时才重新查官方文档。"
+    }
+  ]
+}
