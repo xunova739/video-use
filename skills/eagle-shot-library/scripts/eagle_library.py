@@ -363,10 +363,13 @@ def wait_for_imported_item(
     api: EagleAPI,
     library_root: Path,
     item_id: str,
-    attempts: int = 20,
-    delay_seconds: float = 0.1,
+    attempts: int = 40,
+    delay_seconds: float = 0.2,
+    max_delay_seconds: float = 1.0,
+    backoff_factor: float = 1.5,
 ) -> tuple[dict[str, Any], Path]:
     last_error: Exception | None = None
+    current_delay = delay_seconds
     for attempt in range(attempts):
         try:
             item = api.item_info(item_id)
@@ -375,7 +378,11 @@ def wait_for_imported_item(
         except (OSError, RuntimeError, KeyError) as exc:
             last_error = exc
             if attempt + 1 < attempts:
-                time.sleep(delay_seconds)
+                time.sleep(current_delay)
+                current_delay = min(
+                    max_delay_seconds,
+                    current_delay * backoff_factor,
+                )
     raise RuntimeError(f"Eagle 导入后无法定位媒体副本 {item_id}: {last_error}")
 
 

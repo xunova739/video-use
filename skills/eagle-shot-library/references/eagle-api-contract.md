@@ -101,6 +101,11 @@ Content-Type: application/json
 字幕、JSON、Markdown 等非媒体文本不运行 `ffprobe`，但仍检查大小、SHA-256、
 item ID 和目录。
 
+Eagle 在复制文件和生成缩略图时可能短暂拒绝 `/api/item/info`，尤其是连续导入视频
+或高分辨率图片时。脚本对新 item 使用有上限的指数退避：从 0.2 秒开始，单次最多
+等待 1 秒，总计最多约 37 秒。只有 item 与媒体副本在期限内仍不可读才判为失败；
+不得因为一次瞬时断连就重复导入。
+
 如果请求成功但验收失败，脚本返回非零状态并保留新 item ID 供排查；不要自动删除
 条目，也不要手改 `.library/images/*.info` 或元数据 JSON。
 
