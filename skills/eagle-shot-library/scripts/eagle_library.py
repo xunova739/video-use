@@ -144,6 +144,19 @@ class EagleAPI:
             raise RuntimeError(f"Eagle 导入返回了无法识别的 item ID: {data!r}")
         return data
 
+    def add_from_path(
+        self, item: dict[str, Any], folder_id: str | None = None
+    ) -> str:
+        # Apply the rating only after the background importer has created the item,
+        # so the final metadata check observes one settled record.
+        payload = {key: value for key, value in item.items() if key != "star"}
+        if folder_id:
+            payload["folderId"] = folder_id
+        data = self.request("POST", "/api/item/addFromPath", payload)["data"]
+        if not isinstance(data, str):
+            raise RuntimeError(f"Eagle 导入返回了无法识别的 item ID: {data!r}")
+        return data
+
 
 def hash_file(path: Path, block_size: int = 8 * 1024 * 1024) -> str:
     digest = hashlib.sha256()
@@ -443,6 +456,22 @@ def verify_imported_copy(
     }
 
 
+def submit_import_items(
+    api: EagleAPI,
+    library_root: Path,
+    items: list[dict[str, Any]],
+    folder_id: str | None,
+) -> list[str]:
+    if len(items) == 1:
+        item = items[0]
+        item_id = api.add_from_path(item, folder_id)
+        if "star" in item:
+            wait_for_imported_item(api, library_root, item_id)
+            api.update_item(item_id, star=item["star"])
+        return [item_id]
+    return api.add_from_paths(items, folder_id)
+
+
 def command_inventory(args: argparse.Namespace) -> int:
     api = EagleAPI(args.api)
     library = api.library_info()
@@ -578,7 +607,7 @@ def command_import_items(args: argparse.Namespace) -> int:
         )
         return 0
 
-    item_ids = api.add_from_paths(items, folder_id)
+    item_ids = submit_import_items(api, library_root, items, folder_id)
     if len(item_ids) != len(items):
         raise RuntimeError(
             f"Eagle 返回 {len(item_ids)} 个 item ID，但清单包含 {len(items)} 项。"

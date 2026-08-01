@@ -153,6 +153,89 @@ class EagleLibraryTests(unittest.TestCase):
             },
         )
 
+    def test_add_from_path_uses_single_item_contract_and_defers_star(self):
+        api = eagle_library.EagleAPI()
+        with patch.object(
+            api,
+            "request",
+            return_value={"status": "success", "data": "ITEM-1"},
+        ) as request:
+            result = api.add_from_path(
+                {"path": "/tmp/clip.mp4", "name": "clip", "star": 5},
+                "FOLDER-1",
+            )
+        self.assertEqual(result, "ITEM-1")
+        request.assert_called_once_with(
+            "POST",
+            "/api/item/addFromPath",
+            {
+                "path": "/tmp/clip.mp4",
+                "name": "clip",
+                "folderId": "FOLDER-1",
+            },
+        )
+
+    def test_submit_import_items_uses_single_endpoint_then_applies_star(self):
+        class FakeAPI:
+            def __init__(self):
+                self.single_calls = []
+                self.batch_calls = []
+                self.updates = []
+
+            def add_from_path(self, item, folder_id=None):
+                self.single_calls.append((item, folder_id))
+                return "ITEM-1"
+
+            def add_from_paths(self, items, folder_id=None):
+                self.batch_calls.append((items, folder_id))
+                return ["BATCH-1"]
+
+            def update_item(self, item_id, **fields):
+                self.updates.append((item_id, fields))
+
+        api = FakeAPI()
+        item = {"path": "/tmp/clip.mp4", "name": "clip", "star": 5}
+        with patch.object(
+            eagle_library,
+            "wait_for_imported_item",
+            return_value=({"id": "ITEM-1"}, Path("/tmp/eagle-copy.mp4")),
+        ) as wait:
+            result = eagle_library.submit_import_items(
+                api,
+                Path("/tmp/example.library"),
+                [item],
+                "FOLDER-1",
+            )
+
+        self.assertEqual(result, ["ITEM-1"])
+        self.assertEqual(api.single_calls, [(item, "FOLDER-1")])
+        self.assertEqual(api.batch_calls, [])
+        self.assertEqual(api.updates, [("ITEM-1", {"star": 5})])
+        wait.assert_called_once_with(
+            api, Path("/tmp/example.library"), "ITEM-1"
+        )
+
+    def test_submit_import_items_keeps_batch_endpoint_for_multiple_items(self):
+        class FakeAPI:
+            def add_from_paths(self, items, folder_id=None):
+                self.called = (items, folder_id)
+                return ["ITEM-1", "ITEM-2"]
+
+        api = FakeAPI()
+        items = [
+            {"path": "/tmp/one.mp4", "name": "one"},
+            {"path": "/tmp/two.mp4", "name": "two"},
+        ]
+        result = eagle_library.submit_import_items(
+            api,
+            Path("/tmp/example.library"),
+            items,
+            "FOLDER-1",
+        )
+
+        self.assertEqual(result, ["ITEM-1", "ITEM-2"])
+        self.assertEqual(api.called, (items, "FOLDER-1"))
+
     def test_resolve_import_folder_uses_human_readable_path(self):
         class FakeAPI:
             def list_folders(self):
