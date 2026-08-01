@@ -1,7 +1,31 @@
 {
   "schemaVersion": 1,
   "rollType": "A-roll",
-  "entries": [],
+  "entries": [
+    {
+      "id": "a-roll-requirement-definition-editorial-layout",
+      "title": "需求定义｜人物主讲—证据分屏—回到人物",
+      "status": "ready",
+      "summary": "人物先提出核心判断，再让出空间展示四条证据，最后回到主画面完成结论。",
+      "durationSeconds": 7,
+      "implementation": {
+        "compositionId": "PortraitEditorialARollWorkbench",
+        "implementationCommit": "89e6b30aa9133fcbdccddd852e9c455bcc8cc133"
+      },
+      "recommendationStory": {
+        "trigger": "人物先讲核心判断，随后需要把观点拆成三到四条证据。",
+        "story": "人物主讲建立信任，证据分屏完成解释，最后回到人物完成收束。",
+        "avoid": "人物授权未确认时只限本地使用。"
+      },
+      "editableParams": ["人物媒体", "核心判断", "证据列表", "人物位置"],
+      "tags": {
+        "purpose": ["主叙事", "解释", "证明"],
+        "form": ["人物口播", "观点分屏", "要点卡片"],
+        "energy": ["中"]
+      },
+      "nextAction": "直接替换口播主题、证据和人物输入。"
+    }
+  ],
   "pendingInputs": [
     {
       "id": "a-roll-001-reference-portrait-replica",

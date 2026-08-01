@@ -118,12 +118,19 @@ class RecommendShotsTest(unittest.TestCase):
         )
 
         first = result["shots"][0]["recommendations"][0]
-        self.assertEqual(first["slug"], "a-roll-001-reference-portrait-replica")
+        self.assertEqual(first["slug"], "a-roll-requirement-definition-editorial-layout")
         self.assertEqual(first["source_catalog"], "A-roll")
-        self.assertEqual(first["role"], "a-roll-workbench")
-        self.assertEqual(first["availability"], "template-ready")
-        self.assertEqual(first["required_files"], ["reference.mp4", "portrait.png"])
-        self.assertEqual(result["catalog_executable_shots"], 5)
+        self.assertEqual(first["role"], "a-roll-ready")
+        self.assertEqual(first["availability"], "ready")
+        self.assertEqual(first["required_files"], [])
+        self.assertEqual(result["catalog_executable_shots"], 6)
+        pending = next(
+            item
+            for item in result["shots"][0]["recommendations"]
+            if item["slug"] == "a-roll-001-reference-portrait-replica"
+        )
+        self.assertEqual(pending["availability"], "template-ready")
+        self.assertEqual(pending["required_files"], ["reference.mp4", "portrait.png"])
 
     def test_ignores_a_roll_entry_without_implementation_commit(self):
         fixture = json.loads(
@@ -131,6 +138,7 @@ class RecommendShotsTest(unittest.TestCase):
                 encoding="utf-8"
             )
         )
+        fixture["entries"] = []
         fixture["pendingInputs"][0]["workbench"].pop("implementationCommit")
         with tempfile.TemporaryDirectory() as directory:
             fixture_path = Path(directory) / "a-roll.json"
@@ -138,6 +146,55 @@ class RecommendShotsTest(unittest.TestCase):
                 json.dumps(fixture, ensure_ascii=False), encoding="utf-8"
             )
             self.assertEqual(MODULE._load_a_roll_catalog(fixture_path), [])
+
+    def test_index_matches_direct_results_and_rejects_stale_sources(self):
+        plan = json.loads(
+            (SKILL_DIR / "tests" / "fixture-recommendation-plan.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            catalog_path = root / "catalog.json"
+            a_roll_path = root / "a-roll.json"
+            index_path = root / "index.json"
+            catalog_path.write_text(
+                (SKILL_DIR / "tests" / "fixture-shot-catalog.json").read_text(
+                    encoding="utf-8"
+                ),
+                encoding="utf-8",
+            )
+            a_roll_path.write_text(
+                (SKILL_DIR / "tests" / "fixture-a-roll-catalog.json").read_text(
+                    encoding="utf-8"
+                ),
+                encoding="utf-8",
+            )
+
+            direct_catalog = MODULE._load_catalog(catalog_path)
+            direct_catalog.extend(MODULE._load_a_roll_catalog(a_roll_path))
+            direct = MODULE.recommend(plan, direct_catalog, top=2)
+
+            payload = MODULE.build_index(catalog_path, a_roll_path)
+            index_path.write_text(
+                json.dumps(payload, ensure_ascii=False), encoding="utf-8"
+            )
+            loaded = MODULE._load_index(index_path, catalog_path, a_roll_path)
+            indexed = MODULE.recommend(
+                plan,
+                loaded["shots"],
+                top=2,
+                catalog_total=loaded["counts"]["catalogShots"],
+            )
+            self.assertEqual(indexed, direct)
+
+            changed = json.loads(catalog_path.read_text(encoding="utf-8"))
+            changed["shots"][0]["title"] += " 已更新"
+            catalog_path.write_text(
+                json.dumps(changed, ensure_ascii=False), encoding="utf-8"
+            )
+            with self.assertRaisesRegex(SystemExit, "索引已过期"):
+                MODULE._load_index(index_path, catalog_path, a_roll_path)
 
 
 if __name__ == "__main__":

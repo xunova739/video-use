@@ -69,17 +69,30 @@ description: 将中文口播、字幕或旁白按语义完整且单镜头不超�
 若用户已有个人镜头目录，先把紧凑计划交给确定性检索，不让模型反复读取全部镜头卡：
 
 ```bash
+python3 scripts/build_recommendation_index.py \
+  --catalog /absolute/shot-library-site/catalog.json \
+  --a-roll-catalog /absolute/video-catalog/A-roll/entries.json \
+  -o /absolute/shot-plans/recommendation-index.json
+
 python3 scripts/recommend_shots.py shot-plan.json \
   --catalog /absolute/shot-library-site/catalog.json \
   --a-roll-catalog /absolute/video-catalog/A-roll/entries.json \
+  --index /absolute/shot-plans/recommendation-index.json \
   --top 3 -o shot-recommendations.json
 ```
 
+索引预先压缩检索字段，并锁定 B-roll 与 A-roll 目录的 SHA-256。目录没有变化时，
+确定性脚本读取索引并只把 Top-N 推荐结果交回模型；模型不读取索引本体、完整目录、
+全部镜头卡或源码。目录变化但索引未重建时脚本会明确报过期，不会继续返回看似合理
+但已经失效的推荐。没有索引时仍可直接检索原目录，方便首次使用和排错。
+
 默认只返回达到可靠阈值、同时具有 Composition 与实现 commit 的可执行镜头，并附带
 稳定 slug、匹配依据、推荐故事和可编辑参数。参考型但没有代码的镜头不进入默认推荐。
-提供 A-roll 目录时，只合并其中带 Composition 与实现 commit 的工作台；普通人物原片
+提供 A-roll 目录时，同时读取 `entries` 中已经验证的 ready 工作台和
+`pendingInputs` 中带 Composition 与实现 commit 的模板；ready 结果优先，普通人物原片
 不会被误当成可执行组件。`template-ready` 结果必须同时返回 `required_files` 和
-`next_action`，缺少真实人物输入时只能用于构图，不得伪装成最终 A-roll。
+`next_action`，缺少真实人物输入时只能用于构图，不得伪装成最终 A-roll。推荐输出还会
+记录目录和索引哈希，便于后续判断旧结果是否需要重算。
 确认首选后才完整读取该镜头卡和源码，保留已经调校的缓动、时值、遮罩时机与
 已知坑，只替换内容变量。无可靠匹配时才进入新镜头设计。这个顺序吸收了
 Video Shot Library 的稳定 ID、可执行状态、搜索和控件协议，同时保持 Eagle 与本地
