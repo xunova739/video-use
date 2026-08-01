@@ -64,7 +64,24 @@ description: 将中文口播、字幕或旁白按语义完整且单镜头不超�
 }
 ```
 
-### 5. 需要完整提示词时再展开
+### 5. 先匹配个人镜头目录
+
+若用户已有个人镜头目录，先把紧凑计划交给确定性检索，不让模型反复读取全部镜头卡：
+
+```bash
+python3 scripts/recommend_shots.py shot-plan.json \
+  --catalog /absolute/shot-library-site/catalog.json \
+  --top 3 -o shot-recommendations.json
+```
+
+默认只返回达到可靠阈值、同时具有 Composition 与实现 commit 的可执行镜头，并附带
+稳定 slug、匹配依据、推荐故事和可编辑参数。参考型但没有代码的镜头不进入默认推荐。
+确认首选后才完整读取该镜头卡和源码，保留已经调校的缓动、时值、遮罩时机与
+已知坑，只替换内容变量。无可靠匹配时才进入新镜头设计。这个顺序吸收了
+Video Shot Library 的稳定 ID、可执行状态、搜索和控件协议，同时保持 Eagle 与本地
+代码仍是个人资产真源。
+
+### 6. 需要完整提示词时再展开
 
 把 JSON 保存为文件，然后运行：
 
@@ -74,7 +91,7 @@ python3 scripts/render_prompts.py shot-plan.json -o prompts.md
 
 脚本会从 `references/prompt-templates.md` 注入固定模板、校验时长和禁用词，并生成完整 Markdown。不要让模型手工重复模板；这样既减少 Token，也避免模板漂移。
 
-### 6. 自检
+### 7. 自检
 
 - 每镜不超过 10 秒且可独立理解。
 - 图像与视频使用同一主体、空间关系、数据和运镜。
@@ -83,6 +100,7 @@ python3 scripts/render_prompts.py shot-plan.json -o prompts.md
 - 未凭空增加事实、品牌、人物、数据或文字。
 - 没有“切到、蒙太奇、多镜头”等破坏一镜到底的词。
 - 音频只有与画面对应的拟物音效，无配乐、无人声。
+- 有个人镜头目录时，已先运行紧凑推荐；只读取入选镜头卡，没有把全部目录和长模板塞进上下文。
 
 ## 何时读取参考文件
 

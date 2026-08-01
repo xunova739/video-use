@@ -1,0 +1,68 @@
+{
+  "shots": [
+    {
+      "slug": "value-burn-double-exposure",
+      "title": "价值燃烧双重曝光",
+      "summary": "把成本证据照片推入热区与胶片灼烧，在风险重词处形成情绪峰值。",
+      "purposes": ["强调", "证明"],
+      "forms": ["照片证据", "双重曝光"],
+      "keywords": ["烧钱", "成本", "现金流", "价值损耗", "代价", "胶片灼烧"],
+      "durationSeconds": 3,
+      "editableParams": ["热区强度", "峰值帧"],
+      "compositionId": "ValueBurnDoubleExposure",
+      "commit": "1111111111111111111111111111111111111111",
+      "recommendationStory": {
+        "move": "证据照片慢推，热区侵入并在语义重词处横扫。",
+        "reason": "把高能刺激约束在一个风险重词附近。"
+      }
+    },
+    {
+      "slug": "three-concept-progressive-list",
+      "title": "三级概念递进卡",
+      "summary": "三个概念逐项出现，再汇总成清晰框架。",
+      "purposes": ["解释"],
+      "forms": ["要点卡片"],
+      "keywords": ["三个", "概念", "要点", "依次", "汇总", "框架"],
+      "durationSeconds": 5,
+      "editableParams": ["要点文案"],
+      "compositionId": "ProgressiveList",
+      "commit": "2222222222222222222222222222222222222222",
+      "recommendationStory": {
+        "move": "逐项解释后在同一画面汇总。",
+        "reason": "适合先建立局部理解，再给出整体框架。"
+      }
+    },
+    {
+      "slug": "bottom-push-stack-wipe-transition",
+      "title": "底部推叠章节转场",
+      "summary": "从问题推进到证据，再推进到行动。",
+      "purposes": ["转场", "章节推进"],
+      "forms": ["章节页"],
+      "keywords": ["问题到解法", "底部推入", "向上推进", "步骤"],
+      "durationSeconds": 6,
+      "editableParams": ["章节文案"],
+      "compositionId": "BottomPushStackWipeTransition",
+      "commit": "3333333333333333333333333333333333333333",
+      "recommendationStory": {
+        "move": "下一页从底部进入并同步顶走旧页。",
+        "reason": "单一向上的空间方向天然对应递进。"
+      }
+    },
+    {
+      "slug": "bottom-right-radial-reveal",
+      "title": "右下角圆形揭示",
+      "summary": "新画面从右下角扩张，接住上一句。",
+      "purposes": ["转场"],
+      "forms": ["圆形揭示"],
+      "keywords": ["右下角", "下一句", "接住", "揭示"],
+      "durationSeconds": 2.5,
+      "editableParams": ["下一页标题"],
+      "compositionId": "BottomRightRadialReveal",
+      "commit": "4444444444444444444444444444444444444444",
+      "recommendationStory": {
+        "move": "下一页面从右下角圆形扩张。",
+        "reason": "让新画面沿明确方向接住下一句。"
+      }
+    }
+  ]
+}
