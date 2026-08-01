@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "rollType": "A-roll",
+  "entries": [],
+  "pendingInputs": [
+    {
+      "id": "a-roll-001-reference-portrait-replica",
+      "title": "参考片人物替换复刻",
+      "status": "input-pending",
+      "requiredFiles": ["reference.mp4", "portrait.png"],
+      "reason": "人物与参考输入仍待补齐。",
+      "workbench": {
+        "status": "template-ready",
+        "compositionId": "PortraitEditorialARollWorkbench",
+        "implementationCommit": "c8e0b40ec3a2ba4d2f74ed2b4145ca838a83344d"
+      },
+      "nextAction": "替换真实人物并完成视觉复核。"
+    }
+  ]
+}

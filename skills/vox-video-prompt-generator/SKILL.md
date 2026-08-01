@@ -71,11 +71,15 @@ description: 将中文口播、字幕或旁白按语义完整且单镜头不超�
 ```bash
 python3 scripts/recommend_shots.py shot-plan.json \
   --catalog /absolute/shot-library-site/catalog.json \
+  --a-roll-catalog /absolute/video-catalog/A-roll/entries.json \
   --top 3 -o shot-recommendations.json
 ```
 
 默认只返回达到可靠阈值、同时具有 Composition 与实现 commit 的可执行镜头，并附带
 稳定 slug、匹配依据、推荐故事和可编辑参数。参考型但没有代码的镜头不进入默认推荐。
+提供 A-roll 目录时，只合并其中带 Composition 与实现 commit 的工作台；普通人物原片
+不会被误当成可执行组件。`template-ready` 结果必须同时返回 `required_files` 和
+`next_action`，缺少真实人物输入时只能用于构图，不得伪装成最终 A-roll。
 确认首选后才完整读取该镜头卡和源码，保留已经调校的缓动、时值、遮罩时机与
 已知坑，只替换内容变量。无可靠匹配时才进入新镜头设计。这个顺序吸收了
 Video Shot Library 的稳定 ID、可执行状态、搜索和控件协议，同时保持 Eagle 与本地

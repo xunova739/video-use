@@ -57,6 +57,10 @@ TRANSITION_SIGNALS = (
 MIN_RELIABLE_SCORE = 80.0
 INTENT_BRIDGES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     (
+        ("人物", "口播", "主讲", "a-roll", "正脸", "分屏", "人物回到主画面"),
+        ("人物", "人物口播", "a-roll", "主讲", "证据", "分屏", "解释"),
+    ),
+    (
         ("烧钱", "成本", "现金流", "代价", "吞噬", "损耗", "通胀"),
         ("烧钱", "成本", "现金流", "代价", "价值损耗", "胶片灼烧", "强调", "证明"),
     ),
@@ -137,6 +141,73 @@ def _load_catalog(path: Path) -> list[dict[str, Any]]:
         if missing:
             raise SystemExit(f"catalog.shots[{index}] 缺少字段: {', '.join(missing)}")
     return shots
+
+
+def _load_a_roll_catalog(path: Path) -> list[dict[str, Any]]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    pending = payload.get("pendingInputs") if isinstance(payload, dict) else None
+    if pending is None:
+        return []
+    if not isinstance(pending, list):
+        raise SystemExit("A-roll 目录的 pendingInputs 必须是数组")
+
+    candidates: list[dict[str, Any]] = []
+    for index, entry in enumerate(pending):
+        if not isinstance(entry, dict):
+            raise SystemExit(f"A-roll pendingInputs[{index}] 必须是对象")
+        workbench = entry.get("workbench")
+        if not isinstance(workbench, dict):
+            continue
+        composition_id = workbench.get("compositionId")
+        commit = workbench.get("implementationCommit")
+        if not composition_id or not commit:
+            continue
+
+        title = str(entry.get("title") or entry.get("id") or f"A-roll {index + 1}")
+        reason = str(entry.get("reason") or "需要真实人物输入后才能完成最终 A-roll。")
+        next_action = str(entry.get("nextAction") or "替换真实人物并完成视觉复核。")
+        candidates.append(
+            {
+                "slug": str(entry.get("id") or f"a-roll-workbench-{index + 1}"),
+                "title": title,
+                "summary": f"可执行的人物口播工作台。{reason}",
+                "purposes": ["A-roll", "人物口播", "解释"],
+                "forms": ["人物口播", "人物与证据分屏", "要点卡片"],
+                "energy": "中",
+                "durationSeconds": 7,
+                "role": "a-roll-workbench",
+                "availability": str(workbench.get("status") or entry.get("status") or "template-ready"),
+                "keywords": [
+                    "A-roll",
+                    "人物口播",
+                    "主讲正脸",
+                    "人物分屏",
+                    "证据卡",
+                    "人物回到主画面",
+                    title,
+                ],
+                "recommendationStory": {
+                    "reason": "人物负责建立信任，证据卡负责完成解释；工作台保留主讲、分屏、证据和回到人物的完整节奏。",
+                    "move": "人物先占据主画面，随后缩到一侧让出证据区，证据逐项出现后人物回到主画面完成结论。",
+                    "avoid": "缺少合法人物输入时只能作为构图模板，不得把占位人物当成最终 A-roll。",
+                    "next": next_action,
+                },
+                "editableParams": [
+                    "人物媒体与脸部焦点",
+                    "主论点",
+                    "证据标题和 2 到 4 条证据",
+                    "人物左右位置",
+                    "主讲、分屏、证据与返回帧",
+                    "强调色与背景色",
+                ],
+                "compositionId": composition_id,
+                "commit": commit,
+                "sourceCatalog": "A-roll",
+                "requiredFiles": entry.get("requiredFiles") or [],
+                "nextAction": next_action,
+            }
+        )
+    return candidates
 
 
 def _is_executable(shot: dict[str, Any]) -> bool:
@@ -222,6 +293,11 @@ def recommend(
                     "editable_params": shot.get("editableParams") or [],
                     "composition_id": shot.get("compositionId"),
                     "implementation_commit": shot.get("commit"),
+                    "role": shot.get("role") or "atomic",
+                    "availability": shot.get("availability") or "ready",
+                    "source_catalog": shot.get("sourceCatalog") or "B-roll",
+                    "required_files": shot.get("requiredFiles") or [],
+                    "next_action": shot.get("nextAction") or story.get("next"),
                 }
             )
 
@@ -254,6 +330,11 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("input", type=Path, help="compact shot-plan.json")
     parser.add_argument("--catalog", type=Path, required=True, help="shot-library catalog.json")
+    parser.add_argument(
+        "--a-roll-catalog",
+        type=Path,
+        help="optional video-catalog/A-roll/entries.json; only executable workbenches are merged",
+    )
     parser.add_argument("--top", type=int, default=3)
     parser.add_argument("--min-score", type=float, default=MIN_RELIABLE_SCORE)
     parser.add_argument("-o", "--output", type=Path)
@@ -267,7 +348,10 @@ def main() -> int:
     errors = validate_plan(plan)
     if errors:
         raise SystemExit("计划校验失败:\n- " + "\n- ".join(errors))
-    result = recommend(plan, _load_catalog(args.catalog), args.top, args.min_score)
+    catalog = _load_catalog(args.catalog)
+    if args.a_roll_catalog:
+        catalog.extend(_load_a_roll_catalog(args.a_roll_catalog))
+    result = recommend(plan, catalog, args.top, args.min_score)
     output = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.write_text(output, encoding="utf-8")

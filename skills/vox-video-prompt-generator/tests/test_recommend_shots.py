@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -92,6 +93,51 @@ class RecommendShotsTest(unittest.TestCase):
         self.assertEqual(result["catalog_executable_shots"], 0)
         self.assertEqual(result["shots"][0]["recommendations"], [])
         self.assertIn("新镜头设计", result["shots"][0]["next_action"])
+
+    def test_merges_executable_a_roll_workbench_without_treating_media_as_code(self):
+        plan_shot = {
+            "id": "01",
+            "narration": "人物先讲核心判断，再让出空间展示四条证据，最后回到主讲人收束。",
+            "estimated_seconds": 7,
+            "visual_thesis": "专业科普人物口播与证据分屏",
+            "image_requirements": "主讲正脸、右侧证据卡、人物回到主画面",
+            "motion": "人物主画面进入，缩到一侧，证据逐项出现，再回到人物",
+            "sfx": "纸片轻响",
+        }
+        b_roll = MODULE._load_catalog(
+            SKILL_DIR / "tests" / "fixture-shot-catalog.json"
+        )
+        a_roll = MODULE._load_a_roll_catalog(
+            SKILL_DIR / "tests" / "fixture-a-roll-catalog.json"
+        )
+
+        result = MODULE.recommend(
+            {"title": "A-roll test", "shots": [plan_shot]},
+            b_roll + a_roll,
+            top=3,
+        )
+
+        first = result["shots"][0]["recommendations"][0]
+        self.assertEqual(first["slug"], "a-roll-001-reference-portrait-replica")
+        self.assertEqual(first["source_catalog"], "A-roll")
+        self.assertEqual(first["role"], "a-roll-workbench")
+        self.assertEqual(first["availability"], "template-ready")
+        self.assertEqual(first["required_files"], ["reference.mp4", "portrait.png"])
+        self.assertEqual(result["catalog_executable_shots"], 5)
+
+    def test_ignores_a_roll_entry_without_implementation_commit(self):
+        fixture = json.loads(
+            (SKILL_DIR / "tests" / "fixture-a-roll-catalog.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        fixture["pendingInputs"][0]["workbench"].pop("implementationCommit")
+        with tempfile.TemporaryDirectory() as directory:
+            fixture_path = Path(directory) / "a-roll.json"
+            fixture_path.write_text(
+                json.dumps(fixture, ensure_ascii=False), encoding="utf-8"
+            )
+            self.assertEqual(MODULE._load_a_roll_catalog(fixture_path), [])
 
 
 if __name__ == "__main__":
