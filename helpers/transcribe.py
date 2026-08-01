@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 import subprocess
@@ -37,6 +38,7 @@ import requests
 SCRIBE_URL = "https://api.elevenlabs.io/v1/speech-to-text"
 DOUBAO_FLASH_URL = "https://openspeech.bytedance.com/api/v3/auc/bigmodel/recognize/flash"
 DEFAULT_DOUBAO_RESOURCE_ID = "volc.bigasr.auc_turbo"
+SOURCE_METADATA_KEY = "_video_use"
 
 
 @dataclass(frozen=True)
@@ -48,6 +50,56 @@ class AsrConfig:
     doubao_access_key: str = ""
     doubao_resource_id: str = DEFAULT_DOUBAO_RESOURCE_ID
     doubao_uid: str = "video-use"
+
+
+def source_fingerprint(source: Path) -> dict[str, Any]:
+    """Return the immutable fields used to validate a transcript cache."""
+    digest = hashlib.sha256()
+    with source.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return {
+        "source_name": source.name,
+        "source_size": source.stat().st_size,
+        "source_sha256": digest.hexdigest(),
+    }
+
+
+def transcript_cache_matches_fingerprint(
+    transcript_path: Path,
+    fingerprint: dict[str, Any],
+) -> bool:
+    """Check whether a transcript was produced from the exact source bytes."""
+    try:
+        payload = json.loads(transcript_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return False
+    metadata = payload.get(SOURCE_METADATA_KEY)
+    if not isinstance(metadata, dict):
+        return False
+    return (
+        metadata.get("source_size") == fingerprint.get("source_size")
+        and metadata.get("source_sha256") == fingerprint.get("source_sha256")
+    )
+
+
+def transcript_cache_matches_source(transcript_path: Path, source: Path) -> bool:
+    """Validate an existing transcript against the current source file."""
+    if not transcript_path.is_file() or not source.is_file():
+        return False
+    try:
+        payload = json.loads(transcript_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return False
+    metadata = payload.get(SOURCE_METADATA_KEY)
+    if not isinstance(metadata, dict):
+        return False
+    if metadata.get("source_size") != source.stat().st_size:
+        return False
+    return transcript_cache_matches_fingerprint(
+        transcript_path,
+        source_fingerprint(source),
+    )
 
 
 def _dotenv_candidates() -> list[Path]:
@@ -303,16 +355,24 @@ def transcribe_one(
     num_speakers: int | None = None,
     verbose: bool = True,
     force: bool = False,
+    fingerprint: dict[str, Any] | None = None,
 ) -> Path:
     """Transcribe a single audio/video file. Returns path to transcript JSON."""
     transcripts_dir = edit_dir / "transcripts"
     transcripts_dir.mkdir(parents=True, exist_ok=True)
     out_path = transcripts_dir / f"{video.stem}.json"
+    fingerprint = fingerprint or source_fingerprint(video)
 
-    if out_path.exists() and not force:
+    if (
+        out_path.exists()
+        and not force
+        and transcript_cache_matches_fingerprint(out_path, fingerprint)
+    ):
         if verbose:
             print(f"cached: {out_path.name}")
         return out_path
+    if out_path.exists() and not force and verbose:
+        print(f"  stale cache: {out_path.name}; source fingerprint changed or is missing")
 
     if verbose:
         print(f"  extracting audio from {video.name}", flush=True)
@@ -328,6 +388,8 @@ def transcribe_one(
             payload = call_doubao_flash(audio, config, language, num_speakers)
         else:
             payload = call_scribe(audio, config, language, num_speakers)
+
+    payload[SOURCE_METADATA_KEY] = fingerprint
 
     out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     dt = time.time() - t0

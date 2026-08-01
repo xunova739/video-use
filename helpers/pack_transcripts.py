@@ -205,6 +205,20 @@ def pack_one_file(json_path: Path, silence_threshold: float) -> tuple[str, float
     return json_path.stem, duration, phrases
 
 
+def transcript_json_files(transcripts_dir: Path) -> list[Path]:
+    """Return real transcript JSON files, excluding macOS AppleDouble sidecars.
+
+    External and network volumes can create ``._<name>.json`` files next to a
+    transcript. They are binary Finder metadata, not UTF-8 JSON, so treating
+    them as ASR output makes an otherwise valid batch fail during packing.
+    """
+    return sorted(
+        path
+        for path in transcripts_dir.glob("*.json")
+        if path.is_file() and not path.name.startswith("._")
+    )
+
+
 def render_markdown(entries: list[tuple[str, float, list[dict]]], silence_threshold: float) -> str:
     lines: list[str] = []
     lines.append("# Packed transcripts")
@@ -255,7 +269,7 @@ def main() -> None:
     if not transcripts_dir.is_dir():
         sys.exit(f"no transcripts directory at {transcripts_dir}")
 
-    json_files = sorted(transcripts_dir.glob("*.json"))
+    json_files = transcript_json_files(transcripts_dir)
     if not json_files:
         sys.exit(f"no .json files in {transcripts_dir}")
 
