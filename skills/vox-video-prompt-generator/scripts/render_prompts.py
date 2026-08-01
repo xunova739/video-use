@@ -10,30 +10,11 @@ from pathlib import Path
 from typing import Any
 
 
-IMAGE_TEMPLATE = """# 图像生成提示词
-仅可沿用配套风格规范里的材质素材：复古印刷拼贴肌理、带粗轮廓线与错位点缀描边的黑白半调网点人物剪贴画、大号数据数字、印刷颗粒质感。
-**严禁照搬规范表的平面版式与扁平视觉**：每个镜头都是纵深立体的3D纸艺透视场景——所有剪贴素材是真实空间分层摆放的实体纸片，使用强烈浅景深效果，前景物体紧贴镜头划过。
-镜头本身作为叙事载体：在纸片层间穿梭、环绕运镜、俯冲、快速横移、焦点推拉，单支镜头只采用一套完整电影级运镜。
-每个镜头的背景可更换，但色彩必须严格遵循规范色卡。
-【警示色满溢效果】：整帧画面瞬间铺满高饱和主点缀色，一键完成色调切换。
-
-动态规范：带回弹过冲的弹性弹出、错落分批入场、数字跳动计数器。
-音效规范：仅使用拟物环境音效——纸片弹响、气流呼啸、盖戳声、数字滴答声。**无背景音乐、无旁白配音**。
-
----
-
-## 镜头画面要求
-{image_requirements}"""
-
-VIDEO_TEMPLATE = """画面风格
-手工裁切纪实风拼纸动画，老旧新闻纸立体布景，多层纸张拥有清晰可辨的纵深层次；所有镜头运镜均带有真实视差滚动效果；黑白网点印刷照片剪片，搭配粗犷白色轮廓描边与偏移亮红色马克笔手绘线条；低饱和复古档案色调，仅用一处高饱和警示红作为视觉点缀；粗体压缩型大写标题字体，画面带有印刷颗粒质感、撕纸毛边、哑光平整纸质感，严禁光滑塑料质感三维 CG 渲染。全程严格匹配参考画面视觉风格，整段镜头保持统一质感。
-镜头动态
-{motion}
-音频设计
-{sfx}
-仅保留音效设计，无背景音乐、无旁白配音。
-禁止项
-禁止镜头剪辑、禁止新增文字、禁止文字扭曲变形、禁止配乐、禁止人声解说。"""
+SKILL_DIR = Path(__file__).resolve().parents[1]
+TEMPLATE_REFERENCE = SKILL_DIR / "references" / "prompt-templates.md"
+IMAGE_REQUIREMENTS_TOKEN = "{{IMAGE_REQUIREMENTS}}"
+MOTION_TOKEN = "{{MOTION}}"
+SFX_TOKEN = "{{SFX}}"
 
 REQUIRED_FIELDS = (
     "id",
@@ -46,6 +27,32 @@ REQUIRED_FIELDS = (
 )
 FORBIDDEN_MOTION = ("切到", "转场至", "蒙太奇", "多镜头", "cut to", "montage")
 FORBIDDEN_AUDIO = ("背景音乐", "配乐", "旁白", "人声解说", "bgm", "voiceover")
+
+
+def _extract_text_template(document: str, heading: str) -> str:
+    marker = f"## {heading}"
+    section_start = document.find(marker)
+    if section_start < 0:
+        raise ValueError(f"模板参考缺少章节: {marker}")
+    fence_start = document.find("```text", section_start)
+    if fence_start < 0:
+        raise ValueError(f"模板参考章节缺少 text 代码块: {marker}")
+    body_start = fence_start + len("```text")
+    fence_end = document.find("```", body_start)
+    if fence_end < 0:
+        raise ValueError(f"模板参考章节代码块未闭合: {marker}")
+    return document[body_start:fence_end].strip("\n")
+
+
+def load_prompt_templates(path: Path = TEMPLATE_REFERENCE) -> tuple[str, str]:
+    document = path.read_text(encoding="utf-8")
+    image_template = _extract_text_template(document, "图像生成提示词模板")
+    video_template = _extract_text_template(document, "视频提示词模板")
+    if image_template.count(IMAGE_REQUIREMENTS_TOKEN) != 1:
+        raise ValueError(f"图像模板必须且只能包含一个 {IMAGE_REQUIREMENTS_TOKEN}")
+    if video_template.count(MOTION_TOKEN) != 1 or video_template.count(SFX_TOKEN) != 1:
+        raise ValueError(f"视频模板必须且只能各包含一个 {MOTION_TOKEN} 和 {SFX_TOKEN}")
+    return image_template, video_template
 
 
 def _nonempty(value: Any) -> bool:
@@ -89,7 +96,8 @@ def validate_plan(plan: dict[str, Any]) -> list[str]:
     return errors
 
 
-def render(plan: dict[str, Any]) -> str:
+def render(plan: dict[str, Any], template_path: Path = TEMPLATE_REFERENCE) -> str:
+    image_template, video_template = load_prompt_templates(template_path)
     rows = ["## 分段总览", "", "| 镜头 | 预计时长 | 口播文案 | 视觉主命题 |", "|---|---:|---|---|"]
     for shot in plan["shots"]:
         narration = re.sub(r"\s+", " ", shot["narration"].strip()).replace("|", "\\|")
@@ -106,11 +114,13 @@ def render(plan: dict[str, Any]) -> str:
                 "",
                 "### 图像生成提示词",
                 "",
-                IMAGE_TEMPLATE.format(image_requirements=shot["image_requirements"].strip()),
+                image_template.replace(IMAGE_REQUIREMENTS_TOKEN, shot["image_requirements"].strip()),
                 "",
                 "### 视频提示词",
                 "",
-                VIDEO_TEMPLATE.format(motion=shot["motion"].strip(), sfx=shot["sfx"].strip()),
+                video_template.replace(MOTION_TOKEN, shot["motion"].strip()).replace(
+                    SFX_TOKEN, shot["sfx"].strip()
+                ),
             ]
         )
     return "\n".join(rows) + "\n"

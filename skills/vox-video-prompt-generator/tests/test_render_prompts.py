@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -31,6 +32,31 @@ class RenderPromptsTest(unittest.TestCase):
         errors = MODULE.validate_plan(self.plan)
         self.assertTrue(any("0–10 秒" in error for error in errors))
         self.assertTrue(any("禁用词" in error for error in errors))
+
+    def test_reference_file_is_the_single_template_source(self) -> None:
+        reference = SKILL_DIR / "references" / "prompt-templates.md"
+        with tempfile.TemporaryDirectory() as temp_dir:
+            custom_reference = Path(temp_dir) / "prompt-templates.md"
+            custom_reference.write_text(
+                reference.read_text(encoding="utf-8").replace(
+                    "复古印刷拼贴肌理", "测试专用纸艺肌理", 1
+                ),
+                encoding="utf-8",
+            )
+            output = MODULE.render(self.plan, custom_reference)
+        self.assertIn("测试专用纸艺肌理", output)
+        self.assertNotIn("复古印刷拼贴肌理", output)
+
+    def test_rejects_reference_with_missing_placeholder(self) -> None:
+        reference = SKILL_DIR / "references" / "prompt-templates.md"
+        with tempfile.TemporaryDirectory() as temp_dir:
+            invalid_reference = Path(temp_dir) / "prompt-templates.md"
+            invalid_reference.write_text(
+                reference.read_text(encoding="utf-8").replace("{{MOTION}}", "固定动作"),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "MOTION"):
+                MODULE.load_prompt_templates(invalid_reference)
 
 
 if __name__ == "__main__":
