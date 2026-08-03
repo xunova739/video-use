@@ -9,6 +9,7 @@
 - 画布尺寸、fps、总时长来自源视频/音频/字幕，不是凭感觉写死。
 - 所有组件都有 start、duration、track、safeArea、qa。
 - 语义拼贴长片已经完成 Chapter Map；每场都有 `visualTask / masterTemplate / heroMetaphor / chapterPalette / framePlan`，有声音动作时还有 `soundPlan`。
+- 纯旁白全屏 VOX 项目已读取 `pure-narration-vox-director-gates.md`；每场都有 `sceneFamily / enterObject / heroAction / exitObject / screenText / screenTextLanguage / captionPolicy / reuseMode`，且没有无来源人物。
 - Beat Sheet 声明的 `component / mainVisual / heroMetaphor` 已与真实组件路由核对；不存在字段写路线、终端、门禁或断裂链条，最终却回退到通用档案页的情况。
 - 字体文件可用，字体 fallback 不会改变布局。
 - 字幕、章节大字、逐项清单和必要信息卡的最长文本已做 fit check。
@@ -41,6 +42,8 @@
 - 透明叠层首尾帧。
 - 用户点名的时间点。
 - 长片每 10—20 秒一帧的全片 contact sheet；检查连续三个 beat 是否只是同一模板换字、章节是否长期停留在同一低对比底色、主隐喻是否真正随论点变化。
+- Contact sheet 必须从最终编码 MP4 抽取并实际清点生成文件数；固定间隔未覆盖最终稳定尾画时，必须显式追加尾画。精选 hero frame 只能补充，不能代替全片等距覆盖。
+- 中文旁白项目抽查所有解释性卡片、流程节点、阶段名、状态词和图表标签；除官方专名、代码、命令、单位、原始引用或已批准双语外，不得出现全英文解释卡。
 - 无对白蒙太奇必须连同前后对白一起测量和试听；若最终编码片段相对前后突然下降约 8 dB 以上，必须证明这是明确的导演留白，否则按声音连续性失败处理。
 - 每个有动画的组件至少抽 `setupFrame / firstVisibleFrame / landingFrame / settledFrame / lastReadableFrame`；退场有内容遮挡风险时再抽 `exitStartFrame / endFrame`。
 
@@ -111,6 +114,8 @@
 - 普通口播段仍被黑框包住，或最终视频里检测到大面积 `cropdetect` 裁切值；只有 2-8px 的编码/检测边缘可以视为可接受，不能接受 10% 以上画面被黑边吞掉。
 - 3D 电脑或手机壳没有撑满预期画面、屏幕内容看不清、边缘被裁断、角度和用户参考图不一致。
 - 最终视频只检查了设计稿、HTML 预览或播放器截图，没有抽最终 MP4 帧。
+- 中文旁白配未获豁免的全英文解释卡，或准确中文/英文文字由图片模型生成而不可控。
+- 固定间隔抽帧遗漏尾画、实际文件数与 QA 声称数量不一致，或只用精选 hero frame 掩盖长片中段模板重复。
 - 工程里存在 SFX 文件，但最终成片听不见、与视觉落点错位，或只在耳机可听而手机外放消失。
 - 声音峰值削波、BGM/SFX 遮盖对白、音效尾巴被切断，或未试听最终编码文件。
 - 声音母带已变化，但字幕、逐词 JSON、Beat Sheet 或 cue 仍引用旧 hash/旧时间线。

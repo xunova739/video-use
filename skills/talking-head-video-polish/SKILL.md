@@ -46,6 +46,7 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 | 通义听悟网页转写、下载 SRT、与本地 Whisper/豆包对照 | `references/tingwu-srt-workflow.md` |
 | 锁定旁白、先配音再做整片、纪录片纸张拼贴、要求输出制作日志或沉淀 AI 决策 | `references/locked-narration-motion-production.md` + `rules/style-preferences.md` + `rules/remotion-component-protocol.md` + `rules/production-postmortem-sop.md` |
 | VOX / EK-VOX / C67、知识拼贴、需要逐帧变化、长片避免同一模板换字、声音与纸张/印章/列表动作联合设计 | `references/semantic-collage-frame-sound.md` + `rules/style-preferences.md` + `rules/audio-sfx-routing.md` + `rules/render-quality-gates.md` |
+| 只有音频、没有人物出镜、全屏 VOX/EK-VOX、要求连续物件转场或档案书/纸艺世界 | `rules/pure-narration-vox-director-gates.md` + `references/semantic-collage-frame-sound.md` + `rules/render-quality-gates.md` |
 | 自然语言自动粗剪、压缩时长、删停顿/口头语、外部剪辑 provider、先出方案再剪、可编辑时间线交接 | `rules/natural-language-rough-cut-orchestration.md` |
 | 写口播稿、从文章拆观点、要求沉淀表达偏好、纠正“太像 AI 框架” | `rules/oral-script-thinking-style.md` |
 | 沉淀模板、组件复用、把视频能力做成 Skill | `rules/remotion-component-protocol.md` |
@@ -92,6 +93,8 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 如果用户说做 V1、科技/AI 教学视频、YouTube 风格，默认做 **信息驱动的剪辑设计**：先判断每句话的信息功能，再选择视觉语言。不要把人物右推、左侧信息区、底部字幕写成固定模板。
 
 如果用户给 VOX、EK-VOX、报刊拼贴或知识拼贴参考，先吸收它如何解释信息，再吸收纸张表面。长片先检查章节之间是否有背景明度、主色、主隐喻或证据形态的 reset；连续三个 beat 若只是同一双栏纸页替换标题与正文，必须重做镜头任务。用户问“每帧怎么变”时，不手写几百行逐帧描述；按 `setup / enter / land / progressive reveal / hold / exit` 定义关键状态帧，让任意帧由时间函数确定性计算。
+
+如果只有音频且用户明确没有人物出镜，标记为 `pure-narration-full-frame` 并加载 `rules/pure-narration-vox-director-gates.md`。不要生成主持人、人物背影或办公室工作画面来补空；原始证据截图中的头像只能保留在截图内部。中文旁白项目的解释性卡片、流程节点、阶段名和状态词默认使用中文，英文只保留官方专名、代码、命令、单位、原始引用或已批准的双语内容。
 
 如果原视频有黑边，不要让黑边变成空白。上边和右边的录屏黑边优先裁掉；底部只允许保留为克制的字幕功能区，并且字幕区要跟随当前裁切画面，不能形成厚重上下黑框。
 

@@ -17,6 +17,8 @@ description: 将中文口播、字幕或旁白按语义完整且单镜头不超�
 
 ## 工作流
 
+纯旁白、无人物出镜、需要全片连续物件动效时，同时读取 `../talking-head-video-polish/rules/pure-narration-vox-director-gates.md`。该场景不生成主持人或人物工作画面；镜头计划必须包含物件交接、屏幕文字语言和最终 QA 字段。
+
 ### 1. 解析输入
 
 - 保留事实、原意、语气和叙事顺序，不擅自扩写观点。
@@ -40,6 +42,7 @@ description: 将中文口播、字幕或旁白按语义完整且单镜头不超�
 - 使用复古印刷拼贴、黑白半调人物、大号数字、印刷颗粒和实体纸片纵深。
 - 禁止光滑塑料、写实 3D CG、霓虹科幻或模板外材质。
 - 新增文字只来自口播中必须上屏的关键词、标题或数据；默认不新增文字。
+- 中文旁白和中文受众的解释性卡片、流程节点、阶段名和状态词默认使用中文。英文只保留官方专名、代码、命令、单位、原始引用或用户批准的双语内容；其余英文必须给中文释义。
 - 动态覆盖入场、主体动作、视差/运镜和最终落点；信息落定后留出可读停顿。
 - 音效必须对应可见动作；无背景音乐、无旁白配音。
 
@@ -56,9 +59,18 @@ description: 将中文口播、字幕或旁白按语义完整且单镜头不超�
       "narration": "口播原文",
       "estimated_seconds": 7.5,
       "visual_thesis": "一个清晰的视觉主命题",
+      "scene_family": "本镜的信息母版与视觉家族",
+      "enter_object": "从上一镜接入的物件",
+      "hero_action": "本镜唯一主动作",
+      "exit_object": "带到下一镜的物件",
+      "screen_text": ["所有准确上屏文字"],
+      "screen_text_language": "zh-CN / source-quote / code / bilingual-approved",
+      "caption_policy": "show / shorten / hide-during-evidence",
+      "reuse_mode": "reuse-code / borrow-motion / new-build / not-suitable",
       "image_requirements": "静态关键帧可见的背景、前中后景、主体关系、运镜起止构图与关键状态",
       "motion": "按发生顺序描述连续动作、单套运镜、视差与最终落点",
-      "sfx": "只写与可见动作对应的拟物环境音效"
+      "sfx": "只写与可见动作对应的拟物环境音效",
+      "qa_frames": ["first-visible", "landing", "settled", "transition-mid"]
     }
   ]
 }
@@ -115,6 +127,10 @@ python3 scripts/render_prompts.py shot-plan.json -o prompts.md
 - 每镜只有一个视觉中心，动作量符合时长。
 - 纸片层次、浅景深和印刷材质明确，不是扁平 PPT 或光滑 CG。
 - 未凭空增加事实、品牌、人物、数据或文字。
+- 没有因缺少人物主轨而生成主持人、人物背影或办公室工作场景；原始证据中的头像只保留在证据内部。
+- 中文项目不存在未获豁免的全英文解释卡；`screen_text` 已逐项列出并完成语言审计。
+- 连续三个镜头没有只用同一几何模板换标题；重要镜头的 `enter_object` 与 `exit_object` 能形成可执行的物件接力。
+- 镜头库候选已明确区分 `reuse-code`、`borrow-motion`、`new-build` 和 `not-suitable`，没有把参考缩略图伪装成可直接复用组件。
 - 没有“切到、蒙太奇、多镜头”等破坏一镜到底的词。
 - 音频只有与画面对应的拟物音效，无配乐、无人声。
 - 有个人镜头目录时，已先运行紧凑推荐；只读取入选镜头卡，没有把全部目录和长模板塞进上下文。
