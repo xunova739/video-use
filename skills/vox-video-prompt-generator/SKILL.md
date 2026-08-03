@@ -91,6 +91,12 @@ python3 scripts/recommend_shots.py shot-plan.json \
   --a-roll-catalog /absolute/video-catalog/A-roll/entries.json \
   --index /absolute/shot-plans/recommendation-index.json \
   --top 3 -o shot-recommendations.json
+
+python3 scripts/recommend_shots.py shot-plan.json \
+  --catalog /absolute/shot-library-site/catalog.json \
+  --a-roll-catalog /absolute/video-catalog/A-roll/entries.json \
+  --index /absolute/shot-plans/recommendation-index.json \
+  --top 3 --format handoff -o shot-handoff.json
 ```
 
 索引预先压缩检索字段，并锁定 B-roll 与 A-roll 目录的 SHA-256。目录没有变化时，
@@ -105,6 +111,11 @@ python3 scripts/recommend_shots.py shot-plan.json \
 不会被误当成可执行组件。`template-ready` 结果必须同时返回 `required_files` 和
 `next_action`，缺少真实人物输入时只能用于构图，不得伪装成最终 A-roll。推荐输出还会
 记录目录和索引哈希，便于后续判断旧结果是否需要重算。
+整段口播需要继续交给模型或实现 Agent 时，优先读取 `--format handoff` 的结果：
+每镜只保留首选候选的完整 Composition、实现 commit、可编辑参数和复用依据，其他
+候选只保留 slug、标题、分数、角色和可用状态；同时携带上一镜退出物、本镜接入物、
+主动作和下一镜接入物。这样仍能判断连续性与替换范围，但不会为每个备选重复展开长故事。
+完整 `shot-recommendations.json` 继续作为本地审计证据保存，不默认塞入模型上下文。
 确认首选后才完整读取该镜头卡和源码，保留已经调校的缓动、时值、遮罩时机与
 已知坑，只替换内容变量。无可靠匹配时才进入新镜头设计。这个顺序吸收了
 Video Shot Library 的稳定 ID、可执行状态、搜索和控件协议，同时保持 Eagle 与本地

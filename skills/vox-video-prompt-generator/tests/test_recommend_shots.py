@@ -16,6 +16,29 @@ SPEC.loader.exec_module(MODULE)
 
 
 class RecommendShotsTest(unittest.TestCase):
+    def test_semantic_motion_fields_feed_the_matcher(self):
+        plan_shot = {
+            "id": "01",
+            "narration": "证据从上一段接过来，变成一个可检查的结论。",
+            "estimated_seconds": 6,
+            "visual_thesis": "证据形成结论",
+            "scene_family": "纸质证据工作台",
+            "enter_object": "红色证据票据",
+            "hero_action": "证据抽屉弹出并锁定",
+            "exit_object": "盖章后的结论卡",
+            "screen_text": ["证据", "结论"],
+            "image_requirements": "一张证据卡",
+            "motion": "抽屉进入后停住",
+            "sfx": "纸片轻响",
+        }
+
+        _, terms, _ = MODULE._prepare_plan_shot(plan_shot)
+
+        self.assertEqual(terms["证据抽屉"], 4.5)
+        self.assertEqual(terms["纸质证据"], 2.5)
+        self.assertEqual(terms["红色证据"], 1.5)
+        self.assertEqual(terms["结论卡"], 1.5)
+
     def test_semantic_plan_routes_to_expected_shots(self):
         plan = json.loads(
             (SKILL_DIR / "tests" / "fixture-recommendation-plan.json").read_text(
@@ -42,7 +65,7 @@ class RecommendShotsTest(unittest.TestCase):
             all(shot["recommendations"] for shot in result["shots"])
         )
 
-    def test_transition_is_penalized_without_transition_intent(self):
+    def test_transition_is_excluded_without_transition_intent(self):
         plan_shot = {
             "id": "01",
             "narration": "解释三个概念并汇总框架",
@@ -60,6 +83,15 @@ class RecommendShotsTest(unittest.TestCase):
             result["shots"][0]["recommendations"][0]["slug"],
             "three-concept-progressive-list",
         )
+        transition_slugs = {
+            shot["slug"]
+            for shot in catalog
+            if shot.get("isTransition") or "转场" in (shot.get("purposes") or [])
+        }
+        recommended_slugs = {
+            item["slug"] for item in result["shots"][0]["recommendations"]
+        }
+        self.assertTrue(transition_slugs.isdisjoint(recommended_slugs))
 
     def test_ignores_reference_only_and_weak_matches(self):
         plan_shot = {
@@ -132,6 +164,28 @@ class RecommendShotsTest(unittest.TestCase):
         self.assertEqual(pending["availability"], "template-ready")
         self.assertEqual(pending["required_files"], ["reference.mp4", "portrait.png"])
 
+    def test_a_roll_requires_explicit_person_intent(self):
+        plan_shot = {
+            "id": "01",
+            "narration": "口播解释四条证据如何形成最终判断。",
+            "estimated_seconds": 6,
+            "visual_thesis": "证据工作台逐项纠错",
+            "scene_family": "纸质证据工作台",
+            "enter_object": "错误标签",
+            "hero_action": "四条证据依次锁定",
+            "exit_object": "纠正后的结论卡",
+            "image_requirements": "证据卡与状态标签",
+            "motion": "卡片依次进入并停住",
+        }
+        a_roll_catalog = MODULE._load_a_roll_catalog(
+            SKILL_DIR / "tests" / "fixture-a-roll-catalog.json"
+        )
+
+        for candidate in a_roll_catalog:
+            score, matched = MODULE._score_shot(plan_shot, candidate)
+            self.assertEqual(score, 0.0)
+            self.assertEqual(matched, [])
+
     def test_ignores_a_roll_entry_without_implementation_commit(self):
         fixture = json.loads(
             (SKILL_DIR / "tests" / "fixture-a-roll-catalog.json").read_text(
@@ -195,6 +249,50 @@ class RecommendShotsTest(unittest.TestCase):
             )
             with self.assertRaisesRegex(SystemExit, "索引已过期"):
                 MODULE._load_index(index_path, catalog_path, a_roll_path)
+
+    def test_handoff_keeps_selected_contract_and_minimizes_alternatives(self):
+        plan = json.loads(
+            (SKILL_DIR / "tests" / "fixture-recommendation-plan.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        for index, shot in enumerate(plan["shots"]):
+            shot["visual_thesis"] = f"{shot['visual_thesis']} 章节转场"
+            shot["scene_family"] = "纸艺章节系统"
+            shot["hero_action"] = f"第 {index + 1} 个主动作"
+            shot["enter_object"] = "上一镜交接物" if index else "开场纸片"
+            shot["exit_object"] = f"交接物 {index + 1}"
+            shot["reuse_mode"] = "reuse-code"
+
+        catalog = MODULE._load_catalog(
+            SKILL_DIR / "tests" / "fixture-shot-catalog.json"
+        )
+        recommendations = MODULE.recommend(plan, catalog, top=3)
+        recommendations["sources"] = {"recommendation_index_sha256": "abc123"}
+        handoff = MODULE.build_handoff(plan, recommendations)
+
+        self.assertEqual(handoff["schemaVersion"], "vox-shot-handoff.v1")
+        self.assertEqual(
+            handoff["shots"][1]["sequence_context"]["previous_exit_object"],
+            "交接物 1",
+        )
+        self.assertEqual(
+            handoff["shots"][1]["sequence_context"]["next_enter_object"],
+            "上一镜交接物",
+        )
+        selected = handoff["shots"][0]["selected"]
+        self.assertIn("composition_id", selected)
+        self.assertIn("implementation_commit", selected)
+        self.assertIn("editable_params", selected)
+        self.assertIn("why", selected)
+        self.assertNotIn("why", handoff["shots"][0]["alternatives"][0])
+        self.assertNotIn("editable_params", handoff["shots"][0]["alternatives"][0])
+
+        full_size = len(json.dumps(plan, ensure_ascii=False)) + len(
+            json.dumps(recommendations, ensure_ascii=False)
+        )
+        handoff_size = len(json.dumps(handoff, ensure_ascii=False))
+        self.assertLess(handoff_size, full_size * 0.8)
 
 
 if __name__ == "__main__":

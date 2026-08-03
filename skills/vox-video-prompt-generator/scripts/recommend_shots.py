@@ -15,9 +15,14 @@ from render_prompts import validate_plan
 
 PLAN_FIELD_WEIGHTS = {
     "visual_thesis": 5.0,
+    "hero_action": 4.5,
     "motion": 3.0,
+    "scene_family": 2.5,
     "narration": 2.0,
+    "enter_object": 1.5,
+    "exit_object": 1.5,
     "image_requirements": 1.0,
+    "screen_text": 0.75,
 }
 SHOT_FIELD_WEIGHTS = {
     "title": 5.0,
@@ -54,9 +59,32 @@ TRANSITION_SIGNALS = (
     "揭示",
     "重组",
     "接管",
+    "过桥",
+    "下一目标",
+    "下一任务",
+    "上一章",
+)
+A_ROLL_SIGNALS = (
+    "人物",
+    "主讲",
+    "正脸",
+    "人物口播",
+    "人物分屏",
+    "人物回到",
+    "a-roll",
+)
+A_ROLL_INTENT_FIELDS = (
+    "visual_thesis",
+    "hero_action",
+    "scene_family",
+    "enter_object",
+    "exit_object",
+    "image_requirements",
+    "motion",
 )
 MIN_RELIABLE_SCORE = 80.0
 INDEX_SCHEMA_VERSION = "vox-shot-recommendation-index.v1"
+HANDOFF_SCHEMA_VERSION = "vox-shot-handoff.v1"
 INTENT_BRIDGES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     (
         ("人物", "口播", "主讲", "a-roll", "正脸", "分屏", "人物回到主画面"),
@@ -347,14 +375,32 @@ def _prepare_plan_shot(
     return query_text, weighted_terms, transition_intent
 
 
+def _has_a_roll_intent(plan_shot: dict[str, Any]) -> bool:
+    """Require explicit on-screen person intent before routing to A-roll."""
+
+    visual_text = _normalize(
+        [plan_shot.get(field, "") for field in A_ROLL_INTENT_FIELDS]
+    )
+    return any(signal in visual_text for signal in A_ROLL_SIGNALS)
+
+
 def _score_shot(
     plan_shot: dict[str, Any],
     catalog_shot: dict[str, Any],
     prepared: tuple[str, dict[str, float], bool] | None = None,
 ) -> tuple[float, list[str]]:
+    role = str(catalog_shot.get("role") or "").lower()
+    if role.startswith("a-roll") and not _has_a_roll_intent(plan_shot):
+        return 0.0, []
+
     _, weighted_terms, transition_intent = prepared or _prepare_plan_shot(
         plan_shot
     )
+
+    purposes = set(catalog_shot.get("purposes") or [])
+    transition_shot = bool(catalog_shot.get("isTransition")) or "转场" in purposes
+    if transition_shot and not transition_intent:
+        return 0.0, []
 
     cached_fields = catalog_shot.get("searchFields")
     catalog_fields = (
@@ -376,13 +422,9 @@ def _score_shot(
             length_bonus = 1.0 + min(len(term), 6) / 6
             contributions[term] = plan_weight * best_field_weight * length_bonus
 
-    purposes = set(catalog_shot.get("purposes") or [])
-    transition_shot = bool(catalog_shot.get("isTransition")) or "转场" in purposes
     modifier = 0.0
     if transition_intent and transition_shot:
         modifier = 26.0
-    elif not transition_intent and transition_shot:
-        modifier = -12.0
     availability = str(catalog_shot.get("availability") or "").lower()
     if availability == "ready":
         modifier += 18.0
@@ -471,6 +513,105 @@ def recommend(
     }
 
 
+def _sequence_context(plan: dict[str, Any], index: int) -> dict[str, Any]:
+    """Keep only the neighboring facts needed to judge a shot handoff."""
+
+    shots = plan["shots"]
+    current = shots[index]
+    previous = shots[index - 1] if index > 0 else None
+    following = shots[index + 1] if index + 1 < len(shots) else None
+    context = {
+        "previous_id": str(previous["id"]) if previous else None,
+        "previous_exit_object": previous.get("exit_object") if previous else None,
+        "enter_object": current.get("enter_object"),
+        "scene_family": current.get("scene_family"),
+        "hero_action": current.get("hero_action"),
+        "exit_object": current.get("exit_object"),
+        "reuse_mode": current.get("reuse_mode"),
+        "next_id": str(following["id"]) if following else None,
+        "next_enter_object": following.get("enter_object") if following else None,
+    }
+    return {
+        key: value
+        for key, value in context.items()
+        if value not in (None, "", [], {})
+    }
+
+
+def _selected_handoff_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
+    retained = (
+        "slug",
+        "title",
+        "score",
+        "matched",
+        "why",
+        "move",
+        "editable_params",
+        "composition_id",
+        "implementation_commit",
+        "role",
+        "availability",
+        "source_catalog",
+        "required_files",
+        "next_action",
+    )
+    return {field: candidate.get(field) for field in retained}
+
+
+def _alternative_handoff_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
+    retained = ("slug", "title", "score", "role", "availability")
+    return {field: candidate.get(field) for field in retained}
+
+
+def build_handoff(
+    plan: dict[str, Any], recommendations: dict[str, Any]
+) -> dict[str, Any]:
+    """Compress Top-N output without dropping the selected implementation contract."""
+
+    if len(plan["shots"]) != len(recommendations["shots"]):
+        raise ValueError("计划与推荐镜头数量不一致")
+
+    shots: list[dict[str, Any]] = []
+    for index, recommendation in enumerate(recommendations["shots"]):
+        plan_shot = plan["shots"][index]
+        if str(plan_shot["id"]) != str(recommendation["id"]):
+            raise ValueError("计划与推荐镜头 ID 顺序不一致")
+        candidates = recommendation["recommendations"]
+        shots.append(
+            {
+                "id": str(plan_shot["id"]),
+                "narration": plan_shot["narration"],
+                "estimated_seconds": plan_shot["estimated_seconds"],
+                "sequence_context": _sequence_context(plan, index),
+                "selected": (
+                    _selected_handoff_candidate(candidates[0])
+                    if candidates
+                    else None
+                ),
+                "alternatives": [
+                    _alternative_handoff_candidate(candidate)
+                    for candidate in candidates[1:]
+                ],
+                "next_action": recommendation["next_action"],
+            }
+        )
+
+    return {
+        "schemaVersion": HANDOFF_SCHEMA_VERSION,
+        "title": recommendations.get("title", ""),
+        "catalog_shots": recommendations["catalog_shots"],
+        "catalog_executable_shots": recommendations["catalog_executable_shots"],
+        "selection_policy": {
+            "top_per_shot": recommendations["top_per_shot"],
+            "minimum_reliable_score": recommendations["minimum_reliable_score"],
+            "selected_detail": "full implementation contract",
+            "alternative_detail": "slug title score role availability",
+        },
+        "sources": recommendations.get("sources", {}),
+        "shots": shots,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("input", type=Path, help="compact shot-plan.json")
@@ -486,6 +627,12 @@ def main() -> int:
         "--index",
         type=Path,
         help="optional precomputed recommendation index; source hashes must match",
+    )
+    parser.add_argument(
+        "--format",
+        choices=("full", "handoff"),
+        default="full",
+        help="full keeps every Top-N detail; handoff keeps full detail only for the selected shot",
     )
     parser.add_argument("-o", "--output", type=Path)
     args = parser.parse_args()
@@ -515,7 +662,8 @@ def main() -> int:
         ),
         "recommendation_index_sha256": _sha256_file(args.index) if args.index else None,
     }
-    output = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+    payload = build_handoff(plan, result) if args.format == "handoff" else result
+    output = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.write_text(output, encoding="utf-8")
     else:
