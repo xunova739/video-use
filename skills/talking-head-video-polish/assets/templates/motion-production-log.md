@@ -5,7 +5,10 @@
 - Locked narration:
 - Narration version/hash:
 - Final voice master:
+- Audio truth SHA-256:
 - Audio duration/sample rate:
+- Supersedes audio hash:
+- Timing artifacts regenerated at:
 - Alignment SRT:
 - Word timestamps JSON:
 - Beat Sheet:
@@ -13,8 +16,20 @@
 
 ## 2. Timing and Beat Sheet Receipt
 
-| Scene | Start-End | Locked narration | Main information | Landing keyword/time | Component | SFX cue | QA |
+| Scene | Intent/source line | Start-End | Locked narration | Main information | Landing keyword/time | Reveal policy | Component | SFX cue | QA |
+|---|---|---|---|---|---|---|---|---|---|
+
+### 2.1 Script-to-picture coverage
+
+| Intent ID | Original script/visual requirement | Must keep / replaceable form | Final scene | Evidence | QA window | Covered / changed / dropped | Reason |
 |---|---|---|---|---|---|---|---|
+
+### 2.2 Edit-gap receipt
+
+| Window | Cause | Dialogue gap | Intended sound/BGM | Visible action | Approved duration | Probe | Result |
+|---|---|---:|---|---|---:|---|---|
+
+`Cause` 只取 `natural-breath / approved-montage / narrative-pause / final-hold / accidental-silence`；没有对应窗口时写 `N/A`。
 
 ## 3. Asset and API Receipt
 
@@ -25,6 +40,19 @@
 
 | Cue | Keyword/time | Visible action | Source/license | Gain | Listening probe | Result |
 |---|---|---|---|---:|---|---|
+
+### 4.1 CTA receipt
+
+- Spoken CTA text:
+- Voice source and source range:
+- Same-speaker approval:
+- Join fade/padding:
+- Local loudness/true peak:
+- Final word timestamp:
+- Spoken actions only:
+- Final picture/BGM hold:
+
+项目没有 CTA 时整节写 `N/A`；存在 CTA 时以上字段全部必填，`Spoken actions only` 必须是最终原声里真实说出的动作词数组。
 
 ## 5. Decision Receipts
 
@@ -48,11 +76,16 @@
 
 - [ ] Locked narration text unchanged and in order
 - [ ] Final audio is the timing source
+- [ ] Every timing artifact records the current audio truth hash
 - [ ] Keyword visuals use word-level timing
+- [ ] Script-to-picture coverage has no unexplained dropped intent
+- [ ] Progressive lists reveal no future item before its landing word
+- [ ] Every edit-created dialogue gap is declared and has intentional sound/visual treatment
 - [ ] Every readable fact is authorized by the source
 - [ ] Every SFX is paired with a visible action
 - [ ] Final MP4 fully decodes
 - [ ] Required frame and listening probes pass
+- [ ] CTA voice, subtitle, visible actions and final hold match the approved spoken source
 - [ ] Known limitations are stated
 
 ## 8. Component Postmortem

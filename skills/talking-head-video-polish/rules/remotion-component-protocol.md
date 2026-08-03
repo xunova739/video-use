@@ -20,6 +20,12 @@
 ```json
 {
   "component": "WrongVsRight",
+  "intentId": "script-04",
+  "sourceLine": "这个项目到底要做什么",
+  "visualTask": "观众理解项目目标必须先于执行动作",
+  "masterTemplate": "workflow",
+  "heroMetaphor": "委托单进入执行流水线",
+  "chapterPalette": "method-paper",
   "start": 4.2,
   "duration": 3.5,
   "track": "overlay-main",
@@ -37,9 +43,43 @@
     "hold": "stable",
     "exit": "soft-fade"
   },
+  "framePlan": {
+    "setupFrame": 0,
+    "firstVisibleFrame": 18,
+    "landingFrame": 20,
+    "settledFrame": 28,
+    "exitStartFrame": 96,
+    "lastReadableFrame": 102,
+    "endFrame": 105
+  },
+  "soundPlan": {
+    "triggerWord": "需求",
+    "visualLandingFrame": 20,
+    "sounds": [{"kind": "soft-snap", "leadFrames": 0, "gainDb": -20}],
+    "dialoguePriority": true
+  },
+  "revealPolicy": {
+    "mode": "landing-word",
+    "landingWords": [
+      {"text": "需求", "timeS": 4.8},
+      {"text": "业务逻辑", "timeS": 5.7}
+    ],
+    "futureItemsMounted": false
+  },
   "qa": ["text-fit", "face-clear", "caption-not-duplicated"]
 }
 ```
+
+字段最小语义：
+
+- `intentId`：必填、项目内唯一的稳定字符串，连接原稿/画面要求与最终场景。
+- `sourceLine`：必填，填写锁定旁白原句、原稿行号或画面要求 ID；不能只写概括后的新文案。
+- `visualTask / masterTemplate / heroMetaphor`：语义拼贴或完整动效片必填。先说明观众要理解什么，再选择母版与具象隐喻；连续三个组件不得只复用同一构图换字。
+- `chapterPalette`：长片必填。它标识章节级调色域和视觉 reset，不允许每个镜头随机换色，也不允许全片只停留在一个低对比底色。
+- `framePlan`：有可见动画的组件必填。至少记录 `setup / firstVisible / landing / settled / exitStart / lastReadable / end`；渐进组件还要在 `states` 中记录各证据帧的 `visibleItems`。
+- `soundPlan`：存在 SFX 或章节声音 reset 时必填。声音峰值必须绑定 `visualLandingFrame`，运动声最多提前 1—2 帧；没有明确可见动作时不为了“显得专业”机械加声。
+- `revealPolicy`：仅渐进列表和关键词揭示必填；`mode` 只取 `setup / landing-word / hold`，`landingWords` 按显示顺序记录文字与逐词时间，`futureItemsMounted` 必须为 `false`。
+- `voiceSource / spokenActions / finalHold`：仅 `OutroCTA` 必填；无 CTA 的普通组件填 `N/A`，不要制造空的 CTA 记录。
 
 ## 基础组件库
 
@@ -53,7 +93,7 @@
 | `ThesisLine` | 主论点 / 金句 | 大字逐行 |
 | `StagedKeywordPunch` | 铺垫先出、核心数字/关键词到真实起音才冲击揭示 | Hero Type + whoosh/snap/impact |
 | `WrongVsRight` | 错误与正确需求对比 | 左侧或空白墙面信息卡 |
-| `StepList` | 三步法 / 四字段清单 | 大号编号 + 直接文字逐项出现；芯片/卡片可选 |
+| `StepList` | 三步法 / 四字段清单 | 大号编号 + 直接文字逐项出现；每项绑定 landing word，未来项不挂载；芯片/卡片可选 |
 | `DataCard` | 数据、指标、结论 | 紧凑卡片 |
 | `ScreenshotCallout` | 录屏标注 | 半透明框 / 箭头 / 高亮 |
 | `HumanPiP` | 证据或大字场景里保留真人 | 左下/右下连续人物视频 |
@@ -64,7 +104,9 @@
 | `FaceSafeOverlay` | 人物旁边的信息叠层 | 自动避开脸、嘴、手势 |
 | `TransparentSticker` | 可复用透明动效贴片 | WebM/ProRes alpha |
 | `LongVideoChapter` | 长视频段落装配 | Master timeline |
-| `OutroCTA` | 结尾总结 / 引导 | 人物回主 + 一句结论 |
+| `OutroCTA` | 结尾总结 / 引导 | 绑定锁稿或批准原声 CTA；动作只响应真正说出口的词，并保留尾画 hold |
+| `SemanticCollageBeat` | 一个主结论 + 一个语义隐喻的知识拼贴镜头 | 主物体、短标题、少量解释层和关键状态帧 |
+| `ChapterPaletteReset` | 长片 45—90 秒一次的认知换气 | 背景明度/主色/证据形态重置，保持字体与纹理 DNA |
 
 ### 纪录片纸张拼贴组件
 
@@ -80,6 +122,12 @@
 - `ForegroundTearWipe`：由前景纸片遮挡完成的场景切换。
 
 每个新组件在项目日志中保存一份 **Component Receipt**：触发信息功能、输入 props、时间证据、视觉落点、失败降级、抽帧/音频验证和是否值得提升到共享组件。不要用“做出来了”替代复用判断。
+
+`StepList` / `ProgressiveList` 还必须保存铺垫帧、每个 landing word 前一帧、首次可见帧和最终锁合帧。逐帧记录 `visibleItems`：前一帧不得包含新项，首次可见帧必须包含新项。OCR 识别不稳定时可人工复核，但必须写明帧号和可见项，不能只写“看起来正常”。未讲到的项目不能仅靠低透明度、遮罩或移出画面隐藏；它在首次落点前不应挂载为可读内容。
+
+`SemanticCollageBeat` 使用 `references/semantic-collage-frame-sound.md` 的六阶段帧语法。逐帧设计不是手写每一帧，而是定义关键状态和由 `frame` 驱动的 `opacity / translate / scale / rotate / clip / pathProgress / cameraScale`。每个 beat 默认只有一个主镜头运动；纸片和装饰不持续无目的漂浮。
+
+`OutroCTA` 必须声明 `voiceSource`、`spokenActions` 和 `finalHold`。画面按钮、印章和引导词只能来自 `spokenActions`；没有说“关注、转发、扫码”，组件就不能自行补齐平台套路。
 
 ## Remotion 思想到 HyperFrames 的翻译
 

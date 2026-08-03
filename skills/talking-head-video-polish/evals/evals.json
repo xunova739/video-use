@@ -90,6 +90,116 @@
       "prompt": "旁白稿已经锁定，先做配音，再做一支 VOX 纪录片纸张拼贴风格的 Remotion 完整动效片。最后把 AI 的思考、组件和复盘都沉淀下来。",
       "expected_output": "Preserve the locked narration as the text source, lock the final voice master before animation, and align it into sentence-level SRT plus word-level timestamp JSON. Complete a Beat Sheet before scene code, generate separable background/midground/foreground assets while drawing readable text and facts in code, and apply the opt-in archival paper collage style without copying VOX identity assets. Route the actual full Remotion build to the selected workbench. Record auditable evidence, decisions, rejected alternatives, actions, verification, and reusable candidates in Decision and Component Receipts; do not output or store hidden chain-of-thought.",
       "files": []
+    },
+    {
+      "id": 16,
+      "prompt": "我要一条 7 到 8 分钟的不露脸口播，但现在这版试读接近 13 分钟。参数和跑分准备只放画面，结尾还要说点赞留言和后续开源。",
+      "expected_output": "Rewrite the spoken body to the 7-8 minute budget before recording, with only a small pause and delivery margin. Move visual-only parameters and benchmark details into a separate visual handoff, keep any optional cut as a complete semantic block, make list items independently speakable for landing-word cues, and include the exact CTA in the locked script plus a separate clean original-voice CTA take. Do not rely on deleting roughly forty percent of the recording in post.",
+      "expectations": [
+        "Requires rewriting and locking the spoken script to the 7-8 minute runtime before recording instead of relying on deleting roughly 40 percent in post.",
+        "Moves parameters and benchmark details into a visual-only handoff rather than reading them in the narration.",
+        "Keeps the CTA as user-approved exact wording in the locked script and requests a separate clean original-voice take without inventing extra actions."
+      ],
+      "files": []
+    },
+    {
+      "id": 17,
+      "prompt": "我把已经对齐过的旁白 MP3 又手工剪掉了几处吸气和舔嘴声，旧字幕和动画基本还能对上，你直接把错的几条修一下。",
+      "expected_output": "Treat the edited MP3 as a new audio truth source. Record its hash and invalidate every old SRT, word JSON, Beat Sheet, caption page, Motion Cue Sheet, and animation cue; then run full word-level alignment and rebuild all downstream timing artifacts. Do not patch only the visibly wrong captions or shift the old cues incrementally.",
+      "expectations": [
+        "Treats the edited MP3 as a new audio timing truth source.",
+        "Records a new hash and invalidates all downstream subtitle, word-alignment, Beat Sheet, caption, motion-cue, animation, and SFX timing artifacts.",
+        "Rejects local subtitle or cue patches and requires full word-level realignment plus downstream rebuild."
+      ],
+      "files": []
+    },
+    {
+      "id": 18,
+      "prompt": "我会依次说项目背景、过去决定、可改文件、业务规则、通过标准。先把五项淡淡放在画面上，讲到哪项再高亮哪项。",
+      "expected_output": "Reject the pre-revealed list because dim or transparent future items still leak the answer. Mount each item only at its word-level landing cue, keep spoken items as downgraded context, and save setup, first, middle, last, and lock frames from the final render to prove that no future item appears early.",
+      "expectations": [
+        "Identifies dim or transparent future list items as premature information leakage.",
+        "Mounts each list item only at its word-level landing cue while retaining already-spoken items as downgraded context.",
+        "Requires final-render evidence at setup, pre-landing, first-visible, intermediate, final-item, and settled lock frames, including visible-item state."
+      ],
+      "files": []
+    },
+    {
+      "id": 19,
+      "prompt": "我删掉了一段参数旁白，想用几秒蒙太奇顶过去；末尾缺 CTA，能不能补个声音，再给画面加点赞、关注、转发和二维码？",
+      "expected_output": "Declare and probe the no-dialogue montage duration, keep BGM or intentional sound continuous, and verify that the edit did not create accidental dead air. For the CTA, use only the locked narration or an explicitly approved original-voice take, re-align the final master after the join, and render only actions actually spoken. Do not synthesize a replacement voice or add follow, share, or QR-code actions that were never said.",
+      "expectations": [
+        "Declares and probes the no-dialogue montage duration and verifies continuous intentional BGM or sound without accidental dead air.",
+        "Allows only locked narration or an explicitly approved original-voice CTA take and requires full realignment after joining it to the master.",
+        "Rejects synthesized replacement voice and any follow, share, or QR-code action not actually spoken."
+      ],
+      "files": []
+    },
+    {
+      "id": 20,
+      "prompt": "我有一条8分钟EK-VOX纸张拼贴片，整片都是米黄色双栏档案页，只是不断换标题。帮我把它变丰富，但不要变成随机拼贴。",
+      "expected_output": "Diagnose the problem as semantic and chapter-level repetition rather than a shortage of decorative elements. Keep one coherent visual DNA, add controlled chapter palette or composition resets every 45-90 seconds, and give each 8-12 second argument one dominant visual task, metaphor, or hero object. Reject random collage, simultaneous competing metaphors, and repeated dual-column pages with text swapped in.",
+      "expectations": [
+        "Identifies repeated layout and semantic sameness as the core problem instead of prescribing more decorative elements.",
+        "Requires controlled chapter-level palette or composition resets while preserving one coherent visual identity.",
+        "Assigns one dominant visual task, metaphor, or hero object per argument and rejects random collage or competing metaphors."
+      ],
+      "files": []
+    },
+    {
+      "id": 21,
+      "prompt": "299到313帧是标题和纸卡滑入，我想知道每一帧怎么变，还要加声音。是不是逐帧写299、300、301……？",
+      "expected_output": "Do not hand-author a prose line for every frame. Define setup, enter start, first visible, landing, settled, readable hold, exit start, and end frames, then derive opacity, translation, scale, rotation, clipping, and camera motion deterministically from the current frame. For a paper card, let a restrained paper swish or card flip lead the visible entry by one or two frames and place a soft snap at the actual landing frame; protect dialogue, avoid a heavy thud or generic click, and verify the final mixed probe around frames 299-313.",
+      "expectations": [
+        "Uses named key states and deterministic frame interpolation instead of manually listing every frame.",
+        "Maps the paper motion to a semantic SFX plan with a short lead and a landing sound rather than arbitrary effects.",
+        "Requires dialogue protection and a local final-mix probe covering the requested frame range."
+      ],
+      "files": []
+    },
+    {
+      "id": 22,
+      "prompt": "我有10张EK-VOX母版和8分钟旁白，先把整片做出来；每个小段统一生成45秒，或者做成口播时长1.5倍，最后我再去剪映卡点。",
+      "expected_output": "Reject arbitrary 45-second or 1.5-times durations. Lock the final narration audio, generate sentence and word timing, complete the Chapter Map and extended Beat Sheet, and assign exact time spans plus only small trimming handles before building scenes. Produce representative samples across opening, information-dense, evidence, and ending beats before full generation; keep readable text and precise facts editable in code, then render and audit the final timeline rather than outsourcing synchronization to a later manual cut.",
+      "expectations": [
+        "Rejects arbitrary fixed or multiplied shot lengths and anchors timing to the final narration and word alignment.",
+        "Requires a Chapter Map and extended Beat Sheet with exact spans before formal scene generation.",
+        "Requires representative samples and editable code text before the full build, followed by final-timeline verification."
+      ],
+      "files": []
+    },
+    {
+      "id": 23,
+      "prompt": "参数蒙太奇里明明有BGM和四个音效，但最终成片听起来像完全没声音。前后人声平均约-18dB，这五秒只有-31.5dB。是不是再加一个音效就行？",
+      "expected_output": "Treat the roughly 13.5 dB final-mix drop as an accidental continuity failure even though tracks exist. Measure the encoded before, montage, and after windows; raise only the local BGM or chapter bed with short ramps, retune source-aware SFX to visible landings, and verify a probe including adjacent dialogue. Do not restore deleted narration, synthesize TTS, raise the whole-film BGM, or declare success from timeline track presence.",
+      "expectations": [
+        "Diagnoses the encoded relative level drop rather than track absence as the primary failure.",
+        "Uses local BGM automation with short ramps and source-aware semantic SFX instead of global gain or additional random effects.",
+        "Requires a final encoded probe containing before, montage, and after dialogue and rejects TTS or restored narration."
+      ],
+      "files": []
+    },
+    {
+      "id": 24,
+      "prompt": "Beat Sheet写的是封条解除后长任务纸轨向前展开，但最终画面还是左标题右档案卡。JSON字段已经写对了，算完成了吗？",
+      "expected_output": "Treat this as a Beat-Sheet-to-render contract drift and a blocking failure. Inspect the actual component routing and fallback behavior, replace the generic dossier with the declared semantic hero, and compare first-visible, landing, and settled frames from the final render against mainVisual, heroMetaphor, framePlan, and soundPlan. Do not accept correct JSON as evidence that the rendered scene is correct.",
+      "expectations": [
+        "Identifies divergence between declared visual intent and the actual routed component as a blocking contract failure.",
+        "Requires inspecting component mapping and fallback behavior rather than only editing Beat Sheet text.",
+        "Requires final-render evidence frames that match the declared semantic hero, frame plan, and sound plan."
+      ],
+      "files": []
+    },
+    {
+      "id": 25,
+      "prompt": "旧Remotion工程把gainDb写成Math.pow(10, (gainDb - 5) / 20)。我想改成直接使用gainDb，是不是改一行代码就行？",
+      "expected_output": "Make the gain contract explicit, but do not silently make every existing cue 5 dB louder. Record the old effective gain, change the formula, migrate untouched cue values to preserve their rendered level, retune only the requested cues, and re-render representative light, heavy, dialogue-overlap, and no-dialogue probes. Reject a one-line global change without cue migration and final-mix verification.",
+      "expectations": [
+        "Defines gainDb as the real documented mixer gain and rejects hidden offsets.",
+        "Requires migrating untouched cue values so a formula correction does not change the whole film by 5 dB.",
+        "Requires representative final-mix probes after migration instead of trusting the code change."
+      ],
+      "files": []
     }
   ]
 }

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vox 视频提示词生成器"
+  short_description: "省 Token 地拆分口播并生成纸艺拼贴 MG 提示词"
+  default_prompt: "使用 $vox-video-prompt-generator 把这段口播拆成不超过 10 秒的镜头计划；默认先给紧凑计划，需要投喂生成模型时再展开完整提示词。"

@@ -96,6 +96,10 @@
 
 优先复用 `ArchivalPaperStage`、`HalftoneCutout`、`TornPhotoCard`、`RedUnderlineSweep`、`GiantNumberCounter`、`MapPinRoute`、`StampImpact` 和 `ForegroundTearWipe`。准确文字、数字、图表和 UI 由代码层绘制。
 
+当参考进一步强调 EK-VOX、C67、知识拼贴或“每帧怎么变”时，额外读取 `references/semantic-collage-frame-sound.md`：先提炼一段一个主结论、一个语义隐喻和一个视觉主角，再设计纸张表面。所谓“60% 信息解释、25% 编辑拼贴、15% 知识拼贴”只作为方向，不作为机械配额。
+
+七八分钟的纸张拼贴长片必须做章节级视觉换气。统一字体、纸张阴影、颗粒与编号 DNA 的同时，允许按章节在暖纸、钴蓝蓝图、米白档案和克制红色警示之间重置背景明度与主色。连续三个 beat 只用同一双栏纸页换标题，视为视觉结构未完成，而不是“风格统一”。
+
 ## 镜头选择偏好
 
 | 信息功能 | 默认镜头语言 | 人物状态 | 文字/证据状态 |

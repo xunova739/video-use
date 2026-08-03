@@ -1,0 +1,41 @@
+{
+  "title": "镜头推荐验证",
+  "shots": [
+    {
+      "id": "01",
+      "narration": "每一次返工，都在烧掉下一次选择的现金流。",
+      "estimated_seconds": 6,
+      "visual_thesis": "错误流程持续吞噬现金",
+      "image_requirements": "一张成本证据照片成为唯一视觉中心",
+      "motion": "底图慢推，红色热区进入并在烧掉二字处达到峰值",
+      "sfx": "纸张灼烧轻响"
+    },
+    {
+      "id": "02",
+      "narration": "先理解三个概念，再把它们汇总成一个框架。",
+      "estimated_seconds": 8,
+      "visual_thesis": "三个概念逐项出现并形成框架",
+      "image_requirements": "三张要点卡围绕同一标题排列",
+      "motion": "要点依次进入，末尾在同一画面汇总",
+      "sfx": "三次纸片弹响"
+    },
+    {
+      "id": "03",
+      "narration": "问题讲完以后，下一段进入证据，再推进到行动。",
+      "estimated_seconds": 9,
+      "visual_thesis": "问题、证据、行动构成连续章节递进",
+      "image_requirements": "三个章节页保持同一构图系统",
+      "motion": "下一页从底部进入，向上推走旧页完成换章",
+      "sfx": "纸页推入声"
+    },
+    {
+      "id": "04",
+      "narration": "接下来，新画面从右下角接住这一句。",
+      "estimated_seconds": 5,
+      "visual_thesis": "右下角成为下一页面的视觉来源",
+      "image_requirements": "旧画面与下一页保持单一圆形接缝",
+      "motion": "圆形从右下角扩张并接管全屏",
+      "sfx": "短促气流声"
+    }
+  ]
+}

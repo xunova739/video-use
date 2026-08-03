@@ -20,7 +20,12 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from transcribe import resolve_asr_config, transcribe_one
+from transcribe import (
+    resolve_asr_config,
+    source_fingerprint,
+    transcript_cache_matches_fingerprint,
+    transcribe_one,
+)
 
 
 MEDIA_EXTS = {
@@ -84,9 +89,22 @@ def main() -> None:
     if not videos:
         sys.exit(f"no audio/video files found in {videos_dir}")
 
+    with ThreadPoolExecutor(max_workers=min(args.workers, len(videos))) as pool:
+        fingerprint_futures = {
+            pool.submit(source_fingerprint, video): video for video in videos
+        }
+        fingerprints = {
+            fingerprint_futures[future]: future.result()
+            for future in as_completed(fingerprint_futures)
+        }
+
     already_cached = [
-        v for v in videos
-        if (edit_dir / "transcripts" / f"{v.stem}.json").exists()
+        video
+        for video in videos
+        if transcript_cache_matches_fingerprint(
+            edit_dir / "transcripts" / f"{video.stem}.json",
+            fingerprints[video],
+        )
     ]
     pending = videos if args.force else [v for v in videos if v not in already_cached]
 
@@ -112,6 +130,7 @@ def main() -> None:
                 num_speakers=args.num_speakers,
                 verbose=False,
                 force=args.force,
+                fingerprint=fingerprints[v],
             ): v
             for v in pending
         }

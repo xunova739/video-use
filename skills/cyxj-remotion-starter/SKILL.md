@@ -13,6 +13,7 @@ description: 以完整项目脚手架方式调用 chenyuxiaojin/cyxj-remotion-st
 - 用户风格：`/Users/xunova/Developer/video-use/skills/talking-head-video-polish/rules/style-preferences.md`
 - 组件协议：`/Users/xunova/Developer/video-use/skills/talking-head-video-polish/rules/remotion-component-protocol.md`
 - 成片门禁：`/Users/xunova/Developer/video-use/skills/talking-head-video-polish/rules/render-quality-gates.md`
+- 纯旁白 VOX 门禁：`/Users/xunova/Developer/video-use/skills/talking-head-video-polish/rules/pure-narration-vox-director-gates.md`
 - 沉淀闸门：`/Users/xunova/数据资产/ai 业务运营/编程Agent中心/harness-rules/SEDIMENT_GATE.md`
 
 ## 结构边界
@@ -29,9 +30,10 @@ description: 以完整项目脚手架方式调用 chenyuxiaojin/cyxj-remotion-st
 2. 读取工作台根 `AGENTS.md`、`CLAUDE.md`、`docs/HARD_RULES.md`，再按任务读取内部 produce/overlay Skill。
 3. 首次验证或单片制作直接从 `template/` 开始。需要复制新工程时必须保留它与 `kit/`、内部 Skill、QA 脚本的相对路径闭包；不能只复制某个 `SKILL.md`。
 4. 先把本地风格包转换成项目设计说明，再把可执行颜色、字体、间距和动效 token 落到 `kit/theme.ts` 或项目级 token 产物。默认 `editorial-chapter-pip` 只映射镜头结构；只有用户明确选择 `cyxj-near-inheritance`，才映射 CYXJ 配色、字体、纹理和动效 timing。作者姓名、人像、Logo、邮箱和固定署名始终不是用户身份资产。
-5. 用本地组件协议定义 `component`、`props`、`duration`、`safeArea` 和 `qa`，再实现 React/Remotion 代码。
-6. Codex 模式手动补齐 Claude Hooks 的职责：核对官方文档、运行静态守卫、`npm run typecheck`、`npm run qa:still -- <type>`、语义审查、最终渲染。本机需要复用已安装 Chrome 时，追加 `--browser-executable='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'`；整段渲染先用 `--concurrency=1`，避免多页并发偶发连不上本地 bundle。
-7. 对最终 MP4 运行 `ffprobe` 并抽入场、中段、落点和高风险帧。需要沉淀经验时先过本地 `SEDIMENT_GATE.md`，不要形成第二份长期偏好真源。
+5. 用本地组件协议定义 `component`、`props`、`duration`、`safeArea` 和 `qa`，再实现 React/Remotion 代码。纯旁白长片还要逐 beat 核对 `sceneFamily / enterObject / heroAction / exitObject / screenText / screenTextLanguage / captionPolicy / reuseMode`，不能让导演表中的书页、路径或门禁回退成通用卡片。
+6. 全片渲染前先做代表性连续样片：至少覆盖证据入场、关键词抽离、物件变形转场和尾画物件回收。中文项目同时审计所有代码绘制的卡片标题、流程节点和状态词；未获豁免的英文解释词必须在此阶段修正。
+7. Codex 模式手动补齐 Claude Hooks 的职责：核对官方文档、运行静态守卫、`npm run typecheck`、`npm run qa:still -- <type>`、语义审查、最终渲染。本机需要复用已安装 Chrome 时，追加 `--browser-executable='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'`；整段渲染先用 `--concurrency=1`，避免多页并发偶发连不上本地 bundle。
+8. 对最终 MP4 运行 `ffprobe` 并抽入场、中段、落点和高风险帧。长片 contact sheet 必须来自最终编码文件，实际清点抽帧文件数，并显式追加最终稳定尾画；不能用精选 hero frame 代替全片重复性检查。需要沉淀经验时先过本地 `SEDIMENT_GATE.md`，不要形成第二份长期偏好真源。
 
 ## 禁止
 
@@ -47,3 +49,5 @@ description: 以完整项目脚手架方式调用 chenyuxiaojin/cyxj-remotion-st
 - [ ] 用户风格已映射；CYXJ 视觉值只在显式选择对应项目皮肤时进入，且未混入作者身份资产。
 - [ ] Codex 下缺失的 Hook 职责已手动执行。
 - [ ] typecheck、静帧 QA、语义审查、渲染和最终帧检查有证据。
+- [ ] 纯旁白项目没有生成无来源人物；中文项目的解释性屏幕文字已通过语言审计。
+- [ ] 代表性连续样片已证明物件交接成立，最终 contact sheet 覆盖全片并包含尾画。
