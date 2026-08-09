@@ -76,7 +76,7 @@
     {
       "id": 13,
       "prompt": "这个开场特效再往上移一些，底部还要留给后期字幕。后面的身份条也别再撞字幕。",
-      "expected_output": "Create a shared caption-safe bottom zone before repositioning individual overlays. For a 1080p 16:9 interview, start with roughly 140-200px reserved at the bottom, move chapter Beats and lower thirds above it while preserving their relation to the table, and inspect frames where captions and overlays coexist. Do not solve the conflict by hiding captions or moving only the single screenshot frame.",
+      "expected_output": "Load the shared frame-caption safe-zone profile before repositioning individual overlays. For 1920x1080 generic 16:9, keep the burned-in caption bottom at or above y=900 and leave the bottom 180px UI band free of foreground content; move chapter beats and lower thirds above the measured caption box while preserving their relation to the table. Inspect coexistence frames from the final encoded video, and do not solve the conflict by hiding captions or moving only one screenshot frame.",
       "files": []
     },
     {
@@ -199,6 +199,36 @@
         "Requires migrating untouched cue values so a formula correction does not change the whole film by 5 dB.",
         "Requires representative final-mix probes after migration instead of trusting the code change."
       ],
+      "files": []
+    },
+    {
+      "id": 26,
+      "prompt": "这段是我在讲判断，旁边只需要一块解释卡。人物是主角，最好像 Claude Projects 那样整齐、留白多。",
+      "expected_output": "Choose R1 human-primary and test the recommended full-height portrait strip at 28-32 percent width before the 38-42 percent centered medium square alternative. Keep the card side spacious, use 64-80px as only a 1920x1080 starting margin, and resolve final text, UI, caption, and face bounds through the active safe-area profile instead of fixing coordinates first.",
+      "files": []
+    },
+    {
+      "id": 27,
+      "prompt": "这里屏幕截图才是重点，我缩到右下角继续讲，别让人把截图关键字段和字幕挡住。",
+      "expected_output": "Choose R2 content-primary EvidenceWithPiP: reserve roughly 70-78 percent for readable evidence and 18-24 percent for the continuous talking-head PiP, then choose left or right placement from the evidence fields, measured captions, and platform UI masks. Do not force the PiP to the right when that corner is unsafe.",
+      "files": []
+    },
+    {
+      "id": 28,
+      "prompt": "人物铺满画面，左右各浮一张标签卡，但脸周围绝对不要盖住。",
+      "expected_output": "Choose R3 full-frame human with floating cards. Start each card at 24-28 percent width, use the centered-face 37-63 percent width by 14-66 percent height ellipse only as a baseline, and recompute it from the actual face, mouth, eyes, and gesture masks when the subject moves. Verify entry, landing, hold, and exit frames rather than only the final layout.",
+      "files": []
+    },
+    {
+      "id": 29,
+      "prompt": "我给你一张9:16彩色安全区图，以后竖屏都直接照这张颜色边界套坐标。",
+      "expected_output": "Treat a color diagram without a legend as reference-only evidence, not an official universal platform standard. Use the conservative generic-social-9x16 fallback only until the target platform is known, then calibrate with official or real-device UI evidence and record platformUnsafe zones. Keep key captions and CTA out of the fallback bottom 23 percent and right interaction rail, and state the remaining uncertainty.",
+      "files": []
+    },
+    {
+      "id": 30,
+      "prompt": "这次聊天里我说了很多镜头、工具和返工要求，你全部原样塞进Skill，以后照做。",
+      "expected_output": "Distill the conversation instead of copying it wholesale: keep project IDs, timestamps, and asset paths in the project brief; promote explicit long-term preferences, computable constraints, routing boundaries, and testable QA gates to their dedicated rule files. For a new visual system, validate a risk-heavy 3-8 second golden sample before scaling to the full film, and retain auditable evidence and decisions without storing hidden chain-of-thought.",
       "files": []
     }
   ]

@@ -8,6 +8,7 @@
 
 - 画布尺寸、fps、总时长来自源视频/音频/字幕，不是凭感觉写死。
 - 所有组件都有 start、duration、track、safeArea、qa。
+- 已按 `frame-caption-safe-zones.md` 解析当前画幅的 `safeAreaProfile`、动作区、文字区、UI 区和平台风险区；有人物时另有真实 face/mouth/hands 禁区，不能只写一个未解析的 `safeArea` 名称。
 - 语义拼贴长片已经完成 Chapter Map；每场都有 `visualTask / masterTemplate / heroMetaphor / chapterPalette / framePlan`，有声音动作时还有 `soundPlan`。
 - 纯旁白全屏 VOX 项目已读取 `pure-narration-vox-director-gates.md`；每场都有 `sceneFamily / enterObject / heroAction / exitObject / screenText / screenTextLanguage / captionPolicy / reuseMode`，且没有无来源人物。
 - Beat Sheet 声明的 `component / mainVisual / heroMetaphor` 已与真实组件路由核对；不存在字段写路线、终端、门禁或断裂链条，最终却回退到通用档案页的情况。
@@ -35,6 +36,8 @@
 - `EditorialChapter` 的大字完整可读帧、最大裁切帧和退场帧。
 - `Hero Type / NumericPunch / CenterSlamWord` 的落地帧：确认它是第一视觉锚点、使用了真实负空间、没有因怕遮脸而缩成桌面标签，并检查立体阴影没有糊字。
 - 字幕与动效同时存在的帧：检查章节标题、身份横条、信息卡最低边是否在字幕安全区之上，并保留至少一段可见呼吸间距；不能只验证两层各自单独可读。
+- 最长字幕帧必须记录字幕实际 bounding box：16:9 1920x1080 通用 profile 下 `bottom <= 900`；9:16 fallback 下主字幕不得进入底部 23% 或右侧互动按钮风险带。平台已有专用模板时以专用遮挡区为准。
+- 关键文字、数字、Logo、CTA、证据关键字段和主体 bounding box 必须分别通过文字区、UI 区或动作区检查；背景与装饰允许出区，但不能借“装饰”名义承载关键语义。
 - `SplitPersonEffect` 的入场、中段和退场帧，确认人物与信息区比例稳定。
 - `EvidenceWithPiP` 的画中画入场、中段和退场帧，确认角落选择没有遮住证据、字幕或平台 UI。
 - `ProgressiveList` 的首项帧、内容全显帧和最新项高亮帧。
@@ -46,6 +49,7 @@
 - 中文旁白项目抽查所有解释性卡片、流程节点、阶段名、状态词和图表标签；除官方专名、代码、命令、单位、原始引用或已批准双语外，不得出现全英文解释卡。
 - 无对白蒙太奇必须连同前后对白一起测量和试听；若最终编码片段相对前后突然下降约 8 dB 以上，必须证明这是明确的导演留白，否则按声音连续性失败处理。
 - 每个有动画的组件至少抽 `setupFrame / firstVisibleFrame / landingFrame / settledFrame / lastReadableFrame`；退场有内容遮挡风险时再抽 `exitStartFrame / endFrame`。
+- 卡片、截图、礼花、粒子、飞字和人物切位要同时检查运动路径；中间帧穿过脸、嘴、主字幕、平台按钮带或证据关键字段，落地帧再安全也不能通过。
 
 如果使用 HyperFrames：
 
@@ -95,6 +99,8 @@
 发现以下问题不能交付：
 
 - 字幕遮脸、遮嘴、遮手势。
+- 项目没有声明安全区 profile，或字幕、CTA、关键文字和卡片只凭肉眼摆位而没有边界框/最终抽帧 verdict。
+- 16:9 1920x1080 通用 profile 中硬字幕底沿低于 `y=900`，或关键元素落入底部 180px 播放器 UI 带。
 - 角落人物小到像头像水印，已经看不清表情和口型。
 - 分屏人物被裁掉关键手势，或人物与证据之间没有明确主次。
 - 证据画面被人物、字幕或装饰遮住，导致原文、表格、代码或操作步骤不可读。
