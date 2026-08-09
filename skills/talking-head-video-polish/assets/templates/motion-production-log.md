@@ -31,6 +31,19 @@
 
 `Cause` 只取 `natural-breath / approved-montage / narrative-pause / final-hold / accidental-silence`；没有对应窗口时写 `N/A`。
 
+### 2.3 Safe-area receipt
+
+- Canvas/aspect:
+- Safe-area profile:
+- Action/text/UI bounds:
+- Platform-specific unsafe regions and evidence:
+- Subject masks (face/mouth/hands):
+- Caption bounding box at longest frame:
+- Debug overlay path:
+- Final encoded frame probes:
+- Violations/fixes:
+- Verdict: pass / fail
+
 ## 3. Asset and API Receipt
 
 | Asset | Source/provider | Prompt or origin | Retry | Fallback | License | Path | QA |
@@ -82,6 +95,9 @@
 - [ ] Progressive lists reveal no future item before its landing word
 - [ ] Every edit-created dialogue gap is declared and has intentional sound/visual treatment
 - [ ] Every readable fact is authorized by the source
+- [ ] Safe-area profile and resolved pixel bounds are recorded
+- [ ] Longest caption, CTA, key text, evidence and subject masks pass final-frame bounds checks
+- [ ] Animated paths do not cross face, caption, platform UI or evidence-critical regions
 - [ ] Every SFX is paired with a visible action
 - [ ] Final MP4 fully decodes
 - [ ] Required frame and listening probes pass

@@ -51,21 +51,24 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 | 写口播稿、从文章拆观点、要求沉淀表达偏好、纠正“太像 AI 框架” | `rules/oral-script-thinking-style.md` |
 | 沉淀模板、组件复用、把视频能力做成 Skill | `rules/remotion-component-protocol.md` |
 | 长视频、多章节、B-roll、课程/复盘装配 | `rules/long-video-assembly.md` |
-| 视觉风格、单字/大字章节、真人 PiP、半屏真人半屏效果、参考图风格吸收 | `rules/style-preferences.md` + `references/editorial-shot-language.md` + `rules/face-safe-zones.md` |
+| 视觉风格、单字/大字章节、真人 PiP、半屏真人半屏效果、人物与卡片比例、参考图风格吸收 | `rules/style-preferences.md` + `references/editorial-shot-language.md` + `rules/frame-caption-safe-zones.md` + `rules/face-safe-zones.md` |
 | Hero 大字尺寸、数字/关键词先后出现、延迟揭示 | `references/keyword-emphasis-timing.md` |
 | 透明贴片、字幕层、信息卡层、后期合成 | `rules/transparent-overlay-constraints.md` |
 | 微信聊天 UI、电脑壳、GSAP 浮窗、vibe-motion 动效引用 | `rules/motion-skill-routing.md` |
 | 关键词撞字、whoosh/impact/click、BGM、音效听不见、声音与画面卡点 | `rules/audio-sfx-routing.md` |
-| 真人口播、半脸构图、人物右推/放大/回正 | `rules/face-safe-zones.md` |
+| 所有横竖视频的画面、字幕、CTA、卡片和播放器/平台 UI 安全区 | `rules/frame-caption-safe-zones.md`；有人物时再加 `rules/face-safe-zones.md` |
+| 真人口播、半脸构图、人物右推/放大/回正 | `rules/frame-caption-safe-zones.md` + `rules/face-safe-zones.md` |
 | 中英双语字幕、中英混排、英文辅助字幕 | `rules/bilingual-layout.md` |
 | 导出、抽帧、文本溢出、4K/透明层检查 | `rules/render-quality-gates.md` |
 | 用户要求复盘、沉淀 SOP、连续多轮返工后固化流程 | `rules/production-postmortem-sop.md` |
 | 发布封面、抖音/视频号/小红书/B站封面、发布资产包 | `rules/cover-handoff.md` + `@cover-skill` |
 
+任何进入构图、字幕、渲染或最终成片 QA 的任务，无论上表还命中哪条专项规则，都必须额外读取 `rules/frame-caption-safe-zones.md`；画面有人物时再读取 `rules/face-safe-zones.md`。这两项是横竖屏关键画面与字幕的常驻门禁，不是可选风格。
+
 默认组件协议：
 
 ```text
-脚本/ASR -> 时间段表 -> 信息功能 -> 组件与声音选择 -> Motion Cue Sheet -> 安全区 -> 渲染实现 -> 视听联合 QA
+脚本/ASR -> 时间段表 -> 信息功能 -> 主角关系 R1/R2/R3 -> 组件与声音选择 -> Motion Cue Sheet -> 安全区 profile + 人物禁区 -> 渲染实现 -> 视听联合 QA
 ```
 
 锁定旁白的完整动效片使用更严格的证据链。语义拼贴长片还要先做章节视觉换气，并为每个 beat 定义主隐喻、关键状态帧和声音落点：

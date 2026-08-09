@@ -10,7 +10,7 @@ Implements the HEURISTICS render pipeline in the correct order:
 
 Optionally builds a master SRT from the per-source transcripts + EDL
 output-timeline offsets, applies the proven force_style (2-word
-UPPERCASE chunks, Helvetica 18 Bold, MarginV=35).
+UPPERCASE chunks, Helvetica 18 Bold, MarginV=90).
 
 Usage:
     python helpers/render.py <edl.json> -o final.mp4
@@ -29,7 +29,7 @@ import sys
 from pathlib import Path
 
 try:
-    from grade import get_preset, auto_grade_for_clip  # same directory
+    from grade import get_preset, auto_grade_for_clip  # pyright: ignore[reportAssignmentType]  # same directory
 except Exception:
     def get_preset(name: str) -> str:
         return ""
@@ -38,22 +38,49 @@ except Exception:
         return "eq=contrast=1.03:saturation=0.98", {}
 
 
-# -------- Subtitle style (bold-overlay, proven at 1920×1080 and 1080×1920) --
+# -------- Subtitle style -----------------------------------------------------
 #
-# MarginV is NOT taste — it is a platform safe-zone rule.
-# TikTok / IG Reels / Shorts UI (caption, username, music, right-rail actions)
-# covers roughly the bottom ~25–30% of a 1080×1920 frame. Captions placed near
-# the bottom edge get clipped or obscured by the UI. libass auto-scales the
-# render canvas relative to PlayResY=288, so MarginV=90 lands the caption
-# baseline roughly 30% up from the bottom on any aspect — clear of the UI on
-# every major vertical-video platform. Do not drop this below ~75 without a
-# specific reason.
-SUB_FORCE_STYLE = (
+# libass scales SRT styles relative to PlayResY=288. MarginV therefore needs to
+# come from the declared safe-area profile, not from one universal platform
+# claim. The old MarginV=90 remains only as a conservative fallback for legacy
+# EDL files that do not yet declare a profile; final safe-area acceptance still
+# requires a measured caption bounding box from the encoded output.
+SUB_STYLE_BASE = (
     "FontName=Helvetica,FontSize=18,Bold=1,"
     "PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BackColour=&H00000000,"
     "BorderStyle=1,Outline=2,Shadow=0,"
-    "Alignment=2,MarginV=90"
+    "Alignment=2"
 )
+
+SUB_MARGIN_V_BY_PROFILE = {
+    # 180 / 1080 * 288 = 48
+    "generic-player-16x9-v1": 48,
+    # ceil(23% * 288) = 67
+    "generic-social-9x16-v1": 67,
+}
+
+LEGACY_SUB_MARGIN_V = 90
+SUB_FORCE_STYLE = f"{SUB_STYLE_BASE},MarginV={LEGACY_SUB_MARGIN_V}"
+
+
+def resolve_subtitle_force_style(edl: dict) -> str:
+    """Resolve the subtitle margin from the EDL safe-area profile.
+
+    The profile controls only the vertical libass margin. Platform right rails,
+    face masks, long-line width, and the actual caption box remain final-frame
+    QA responsibilities.
+    """
+    profile = (
+        edl.get("safeAreaProfile")
+        or edl.get("safe_area_profile")
+        or edl.get("profile")
+    )
+    margin_v = (
+        SUB_MARGIN_V_BY_PROFILE.get(profile, LEGACY_SUB_MARGIN_V)
+        if isinstance(profile, str)
+        else LEGACY_SUB_MARGIN_V
+    )
+    return f"{SUB_STYLE_BASE},MarginV={margin_v}"
 
 # -------- Helpers ------------------------------------------------------------
 
@@ -540,6 +567,7 @@ def build_final_composite(
     subtitles_path: Path | None,
     out_path: Path,
     edit_dir: Path,
+    subtitle_force_style: str = SUB_FORCE_STYLE,
 ) -> None:
     """Final pass: base → overlays (PTS-shifted) → subtitles LAST → out.
 
@@ -578,9 +606,10 @@ def build_final_composite(
 
     # Subtitles LAST — Rule 1
     if has_subs:
+        assert subtitles_path is not None
         subs_abs = str(subtitles_path.resolve()).replace(":", r"\:").replace("'", r"\'")
         filter_parts.append(
-            f"{current}subtitles='{subs_abs}':force_style='{SUB_FORCE_STYLE}'[outv]"
+            f"{current}subtitles='{subs_abs}':force_style='{subtitle_force_style}'[outv]"
         )
         out_label = "[outv]"
     else:
@@ -671,8 +700,9 @@ def main() -> None:
     subs_path: Path | None = None
     if not args.no_subtitles:
         if args.build_subtitles:
-            subs_path = edit_dir / "master.srt"
-            build_master_srt(edl, edit_dir, subs_path)
+            built_subs_path = edit_dir / "master.srt"
+            build_master_srt(edl, edit_dir, built_subs_path)
+            subs_path = built_subs_path
         elif edl.get("subtitles"):
             subs_path = resolve_path(edl["subtitles"], edit_dir)
             if not subs_path.exists():
@@ -681,13 +711,18 @@ def main() -> None:
 
     # 4. Composite (overlays + subtitles LAST) → intermediate (pre-loudnorm) path
     overlays = edl.get("overlays") or []
+    subtitle_force_style = resolve_subtitle_force_style(edl)
     if args.no_loudnorm:
         # Composite directly to final output
-        build_final_composite(base_path, overlays, subs_path, out_path, edit_dir)
+        build_final_composite(
+            base_path, overlays, subs_path, out_path, edit_dir, subtitle_force_style
+        )
     else:
         # Composite to a temp file, then run loudnorm → final output
         tmp_composite = out_path.with_suffix(".prenorm.mp4")
-        build_final_composite(base_path, overlays, subs_path, tmp_composite, edit_dir)
+        build_final_composite(
+            base_path, overlays, subs_path, tmp_composite, edit_dir, subtitle_force_style
+        )
         print("loudness normalization → social-ready (-14 LUFS / -1 dBTP / LRA 11)")
         apply_loudnorm_two_pass(tmp_composite, out_path, preview=args.draft)
         tmp_composite.unlink(missing_ok=True)
