@@ -8,6 +8,15 @@
 - 有多个章节、多个 B-roll、多个信息卡、多个字幕样式状态。
 - 用户希望“越用越沉淀”，需要把一次视频的经验变成模板。
 
+## 开拍前视觉就绪
+
+尚未正式录制 A-roll 时，先读取 `preproduction-visual-readiness.md`，填写 `../assets/templates/preproduction-visual-readiness.md`：
+
+1. 只锁口播命题、B-roll 功能、证据身份、素材来源/状态、权利和 fallback，不伪造逐秒时间码。
+2. 所有第一人称运行、官方主张、实验、跑分、安全和权限命题必须在开拍前取得真源，或完成缩窄/删除。
+3. 先用 `main / split / pip` 试拍确认人物、字幕和计划画面的负空间，再录制连续人物主轨。
+4. `READY` 条目在最终音频锁定后进入 Master Timeline、Beat Sheet 与正式 Asset Manifest；视觉就绪单不替代这些下游产物。
+
 ## Master Timeline
 
 长视频先写 Master Timeline，不直接进入渲染：
@@ -22,6 +31,11 @@ spoken_claim:
 must_convey:
 broll_function: evidence / explain-relation / action-result / rhythm-emotion / none
 evidence_class: self-recorded / official / reconstruction / metaphor / none
+asset_source: self-recorded / official / licensed / generated / reconstruction / none
+asset_status: READY / NEED_RECORD / NEED_FIND / CAN_GENERATE / BLOCKED / DELETE
+rights_status: owned / authorized / reference-only / pending / n-a
+fallback: return-to-a-roll / narrow-claim / delete-block / replace-form
+delete_if_missing: yes / no
 hero_subject:
 required_change:
 required_relation_or_cause:
@@ -32,7 +46,7 @@ viewer_answer:
 人物布局: main / split-left / split-right / pip-lower-left / pip-lower-right / zoomed / cropped
 字幕策略: normal / bilingual / hidden / card-replaces-caption
 组件:
-素材:
+素材路径/来源:
 转场:
 风险帧:
 ```

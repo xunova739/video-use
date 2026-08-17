@@ -25,6 +25,11 @@ required_change: 必须出现的动作或状态变化
 required_relation_or_cause: 必须看懂的关系或因果
 deletion_cost: 删除后损失的事实 / 关系 / 证据 / 节奏 / 情绪
 decision: KEEP / SIMPLIFY / REPLACE / DELETE
+asset_source: self-recorded / official / licensed / generated / reconstruction / none
+asset_status: READY / NEED_RECORD / NEED_FIND / CAN_GENERATE / BLOCKED / DELETE
+rights_status: owned / authorized / reference-only / pending / n-a
+fallback: return-to-a-roll / narrow-claim / delete-block / replace-form
+delete_if_missing: yes / no
 optional_forms: 可以替换的表现形式
 forbidden_misread: 禁止让观众误解成什么
 viewer_answer: “陌生观众看完能否回答______？”
@@ -33,6 +38,23 @@ viewer_answer: “陌生观众看完能否回答______？”
 `must_convey`、`forbidden_misread`、`viewer_answer` 是下游不变量。录屏、实拍、关系图、信息卡、图表、隐喻、Remotion 组件都只是 `optional_forms`，不能因为换组件而丢失信息目标。
 
 逐镜交付时至少把 `must_convey / deletion_cost / decision / forbidden_misread / viewer_answer` 明示给下游，不只在内部思考。否则下一步 Agent 仍可能保留漂亮形式、丢失信息任务。
+
+## 开拍前素材就绪
+
+A-roll 尚未正式录制时，同时读取 `preproduction-visual-readiness.md`，使用 `../assets/templates/preproduction-visual-readiness.md`。语义合同回答“镜头为什么存在”，视觉就绪单回答“开拍前能否取得正确素材”；两者不能合并成一个模糊的素材备注。
+
+- `READY`：来源、文件、权利和语义匹配已确认。
+- `NEED_RECORD`：必须补录自有操作、实验、实拍或 CTA。
+- `NEED_FIND`：必须寻找可追溯官方或授权素材。
+- `CAN_GENERATE`：允许 AI/代码生成解释或氛围资产，不代表已经生成并通过 QA。
+- `BLOCKED`：证据或权利条件无法满足，必须缩窄口播、删除完整语义块或延后。
+- `DELETE`：删除后无必要损失，不再采购素材。
+
+`evidence_class` 为 `self-recorded / official` 时，`asset_source` 不得是 `generated / reconstruction`；出现冲突直接标 `BLOCKED`。真实人物画像和新闻/事件画面同样不能由 AI 生成结果冒充事实素材。
+
+面向公开发布时，`rights_status=reference-only / pending` 的外部素材不得标成 `READY`；只学习其构图、运动或信息组织，不能把原画面带进正式剪辑。
+
+素材取得优先级是 `自有真源 → 官方来源 → 已授权外部素材 → AI 生成解释/氛围 → 代码抽象 → 回 A-roll/改稿/删除`。搜索词从 `主体 → 动作 → 结果` 出发，不以“科技感”“高级空镜”等宽泛风格词作为信息任务。
 
 ## 证据阻断门槛
 
@@ -119,10 +141,10 @@ Match cut、J-cut、L-cut、推拉或叠化只是手段。形状相似不等于�
 
 至少输出：
 
-| 镜头 | spoken_claim | must_convey | broll_function | hero_subject | required_change / relation | deletion_cost | decision | forbidden_misread | viewer_answer |
-|---|---|---|---|---|---|---|---|---|---|
+| 镜头 | spoken_claim | must_convey | broll_function | hero_subject | required_change / relation | deletion_cost | decision | asset source/status | fallback | forbidden_misread | viewer_answer |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 
-若进入正式制作，再补证据路径、时间码、画幅、安全区、人物布局、字幕策略、组件和声音 cue。没有最终音频时只锁顺序与语义，不伪造逐秒时间；SRT 句段也不能冒充逐词落点。
+若进入正式制作，再补证据路径、时间码、画幅、安全区、人物布局、字幕策略、组件和声音 cue。没有最终音频时只锁顺序、语义和开拍前素材状态，不伪造逐秒时间；SRT 句段也不能冒充逐词落点。视觉就绪通过的条目再进入正式 Beat Sheet 与 `asset-manifest.json`。
 
 ## 不沉淀为硬规则
 
