@@ -15,6 +15,11 @@ class BrollSemanticContractTests(unittest.TestCase):
             "must_convey",
             "broll_function",
             "deletion_cost",
+            "asset_source",
+            "asset_status",
+            "rights_status",
+            "fallback",
+            "delete_if_missing",
             "forbidden_misread",
             "viewer_answer",
         ):
@@ -39,16 +44,46 @@ class BrollSemanticContractTests(unittest.TestCase):
         self.assertIn("不得为了转场顺滑而发明", skill)
         self.assertIn("不得为计数器、仪表盘或动画虚构过渡分数", skill)
 
+    def test_preproduction_visual_readiness_is_routed_and_templated(self):
+        skill = (SKILL_ROOT / "SKILL.md").read_text()
+        readiness = (
+            SKILL_ROOT / "rules" / "preproduction-visual-readiness.md"
+        ).read_text()
+        template = (
+            SKILL_ROOT
+            / "assets"
+            / "templates"
+            / "preproduction-visual-readiness.md"
+        ).read_text()
+
+        self.assertIn("rules/preproduction-visual-readiness.md", skill)
+        self.assertIn("assets/templates/preproduction-visual-readiness.md", skill)
+        self.assertIn("NEED_RECORD", readiness)
+        self.assertIn("NEED_FIND", readiness)
+        self.assertIn("CAN_GENERATE", readiness)
+        self.assertIn("BLOCKED", readiness)
+        self.assertIn("action-result", readiness)
+        self.assertIn("自有真源", readiness)
+        self.assertIn("不按每个句号逐句配图", readiness)
+        self.assertIn("reference-only / pending", readiness)
+        self.assertIn("GO / NO-GO", template)
+        self.assertIn("asset-manifest.json", template)
+        self.assertIn("就不得标为 `READY`", template)
+        self.assertIn("reference-only / pending", template)
+
     def test_broll_evals_cover_deletion_evidence_and_transition(self):
         data = json.loads((SKILL_ROOT / "evals" / "evals.json").read_text())
         evals = {item["id"]: item for item in data["evals"]}
 
         self.assertEqual(len(evals), len(data["evals"]))
-        for eval_id in (31, 32, 33):
+        for eval_id in (31, 32, 33, 34, 35, 36):
             self.assertIn(eval_id, evals)
             self.assertGreaterEqual(len(evals[eval_id]["expectations"]), 3)
 
         self.assertIn("谁该观望", evals[33]["prompt"])
+        self.assertIn("还没拍", evals[34]["prompt"])
+        self.assertIn("实验录屏找不到", evals[35]["prompt"])
+        self.assertIn("每句话都配一张AI图", evals[36]["prompt"])
 
 
 if __name__ == "__main__":

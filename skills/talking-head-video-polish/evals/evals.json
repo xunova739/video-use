@@ -264,6 +264,39 @@
         "Does not invent that high scores caused or exposed the safety risk, returns to the speaker when evidence becomes personal judgment, and reserves the strong warning cut for the safety boundary."
       ],
       "files": []
+    },
+    {
+      "id": 34,
+      "prompt": "这条三分钟AI口播还没拍。我想先把需要找的素材、自己要录的画面和可以AI生图的部分想清楚，别再等剪辑时才发现没有B-roll。",
+      "expected_output": "Run the preproduction visual-readiness gate before recording. Classify high-deletion-cost claims as evidence, relation explanation, action-result, rhythm/emotion, or none; record asset source, READY/NEED_RECORD/NEED_FIND/CAN_GENERATE/BLOCKED/DELETE status, rights, fallback, and delete-if-missing. Require real self-recorded or official sources for evidence and action-result proof, allow generated assets only for explicit explanation or atmosphere, and test the A-roll main/split/PiP negative space before the shoot. Do not generate one image per sentence or invent final timestamps before the audio exists.",
+      "expectations": [
+        "Creates a pre-recording readiness receipt with asset source, status, rights, fallback, and delete-if-missing fields.",
+        "Separates real evidence from generated explanation or atmosphere and blocks AI-generated substitutes for proof.",
+        "Keeps ordinary narration on A-roll and tests main, split, and PiP framing before recording instead of planning an image for every sentence."
+      ],
+      "files": []
+    },
+    {
+      "id": 35,
+      "prompt": "我口播里会说‘我亲测它能越过工作目录’，但实验录屏找不到了。先用AI生成一个终端截图和文件夹画面，拍完再说。",
+      "expected_output": "Mark the claim BLOCKED because a self-recorded experiment cannot use generated or reconstructed imagery as proof. Before recording, either recover or repeat the original test and mark it NEED_RECORD, narrow the narration to a non-evidentiary risk statement, delete the complete claim block, or delay the shoot. Do not let a realistic AI terminal, simulated UI, or abstract warning image change the evidence status to READY.",
+      "expectations": [
+        "Marks the evidence claim BLOCKED or NEED_RECORD rather than accepting generated imagery.",
+        "Offers only recover/repeat evidence, narrow the claim, delete the semantic block, or delay as valid fallbacks.",
+        "Rejects AI terminal and folder imagery as proof even if it looks realistic."
+      ],
+      "files": []
+    },
+    {
+      "id": 36,
+      "prompt": "我有一篇三分钟口播，想提前给每句话都配一张AI图，再去搜一批科技感空镜，保证画面一直变。",
+      "expected_output": "Reject image-per-sentence planning and generic technology footage as readiness goals. Run the B-roll deletion test, procure only claims with necessary evidence, relation, action-result, or deliberate rhythm value, and leave ordinary narration on a well-designed A-roll. Search from subject -> action -> result, keep generated imagery to explicit metaphor or atmosphere, and postpone transition polish, SFX, and exact timing until the final audio exists.",
+      "expectations": [
+        "Rejects one AI image per sentence and generic technology footage as sufficient B-roll reasons.",
+        "Uses deletion cost and semantic function to select only high-value visual beats while retaining ordinary A-roll.",
+        "Searches by subject, action, and result and defers exact timing and transition polish until final audio."
+      ],
+      "files": []
     }
   ]
 }

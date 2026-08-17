@@ -1,6 +1,6 @@
 ---
 name: talking-head-video-polish
-description: 用于中文口播、录屏、自拍视频、访谈、复盘视频、锁定旁白动效片、AI/科技教学短视频的成片化口播稿收敛、剪辑包装、字幕同步、ASR 复核、通义听悟 SRT 导入与本地/豆包交叉校验、关键词动效、BGM/SFX 声音设计和模板沉淀。用户提到通义听悟、听悟转写、网页转写下载 SRT、本地 Whisper 与在线字幕对照、口播稿明显超过目标成片时长、参数或跑分只放画面、CTA 原声补录、手工清理母带后旧字幕仍基本能对上、字幕不同步、锁定旁白/锁稿配音、VOX/EK-VOX/C67 式信息图或纪录片纸张拼贴、逐帧变化、章节视觉换气、制作日志/决策记录、单字/大字章节、关键词撞字/砸字、数字先后揭示、咚/咻/点击音效、真人缩到角落、半屏真人半屏特效、逐项出现且未来项不得提前泄露、用 HyperFrames 或 Remotion 包装口播、人物切位或科技教学视频时使用。本 Skill 先把口播内容约束为可剪辑的 spoken / visual-only / optional-cut / CTA 交接，再用最终音频建立真实时间轴；任何声音母带变化都使旧对齐和下游 cue 失效，长片必须同时声明章节调色域、语义主隐喻、关键状态帧和声音落点，并对最终成片做视听联合验收。
+description: 用于中文口播、录屏、自拍视频、访谈、复盘视频、锁定旁白动效片、AI/科技教学短视频的开拍前视觉就绪、证据素材采购、AI 生图/找素材边界、成片化口播稿收敛、剪辑包装、字幕同步、ASR 复核、通义听悟 SRT 导入与本地/豆包交叉校验、关键词动效、BGM/SFX 声音设计和模板沉淀。用户提到开拍前规划 A/B-roll、先找素材或配合 AI 生图、通义听悟、听悟转写、网页转写下载 SRT、本地 Whisper 与在线字幕对照、口播稿明显超过目标成片时长、参数或跑分只放画面、CTA 原声补录、手工清理母带后旧字幕仍基本能对上、字幕不同步、锁定旁白/锁稿配音、VOX/EK-VOX/C67 式信息图或纪录片纸张拼贴、逐帧变化、章节视觉换气、制作日志/决策记录、单字/大字章节、关键词撞字/砸字、数字先后揭示、咚/咻/点击音效、真人缩到角落、半屏真人半屏特效、逐项出现且未来项不得提前泄露、用 HyperFrames 或 Remotion 包装口播、人物切位或科技教学视频时使用。本 Skill 先把口播内容约束为可剪辑的 spoken / visual-only / optional-cut / CTA 交接；正式录制前先阻断缺失的真证据并确定素材来源、状态、权利和 fallback，再用最终音频建立真实时间轴。任何声音母带变化都使旧对齐和下游 cue 失效，长片必须同时声明章节调色域、语义主隐喻、关键状态帧和声音落点，并对最终成片做视听联合验收。
 ---
 
 # Talking Head Video Polish
@@ -50,6 +50,7 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 | 自然语言自动粗剪、压缩时长、删停顿/口头语、外部剪辑 provider、先出方案再剪、可编辑时间线交接 | `rules/natural-language-rough-cut-orchestration.md` |
 | 写口播稿、从文章拆观点、要求沉淀表达偏好、纠正“太像 AI 框架” | `rules/oral-script-thinking-style.md` |
 | 沉淀模板、组件复用、把视频能力做成 Skill | `rules/remotion-component-protocol.md` |
+| 开拍前规划 A/B-roll、先找素材、配合 AI 生图、检查证据是否就绪、设计 A-roll 让位空间 | `rules/preproduction-visual-readiness.md` + `rules/broll-semantic-contract.md` |
 | 长视频、多章节、B-roll、课程/复盘装配 | `rules/long-video-assembly.md` + `rules/broll-semantic-contract.md`；进入具体构图时再读 `references/editorial-shot-language.md` |
 | 视觉风格、单字/大字章节、真人 PiP、半屏真人半屏效果、人物与卡片比例、参考图风格吸收 | `rules/style-preferences.md` + `references/editorial-shot-language.md` + `rules/frame-caption-safe-zones.md` + `rules/face-safe-zones.md` |
 | Hero 大字尺寸、数字/关键词先后出现、延迟揭示 | `references/keyword-emphasis-timing.md` |
@@ -70,6 +71,14 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 ```text
 脚本/ASR -> 时间段表 -> 镜头语义合同 + 删除测试 -> 信息功能 -> 主角关系 R1/R2/R3 -> 组件与声音选择 -> Motion Cue Sheet -> 安全区 profile + 人物禁区 -> 渲染实现 -> 视听联合 QA
 ```
+
+尚未正式录制的口播先走更早的视觉就绪协议：
+
+```text
+锁定口播命题 -> 镜头语义合同 + 删除测试 -> 视觉就绪单 -> 录真源 / 找素材 / AI生成 / 代码绘制 -> 修改口播或 GO -> A-roll main/split/pip 试拍 -> 正式录制
+```
+
+视觉就绪单只锁语义、素材身份、状态、权利和 fallback；最终音频产生后再建立真实时间轴、Beat Sheet 与正式 Asset Manifest。
 
 锁定旁白的完整动效片使用更严格的证据链。语义拼贴长片还要先做章节视觉换气，并为每个 beat 定义主隐喻、关键状态帧和声音落点：
 
@@ -97,6 +106,8 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 
 如果用户要求设计 B-roll、A/B-roll 分镜、逐镜修改或从镜头库匹配素材，先加载 `rules/broll-semantic-contract.md`。先锁定口播命题和镜头必须传达的信息，再做删除测试、证据身份判断和视觉形式选择；不得先挑“好看镜头”再倒推它能联想到什么。镜头形式可以替换，`must_convey`、`forbidden_misread` 和 `viewer_answer` 不能在下游制作中丢失。
 
+如果 A-roll 尚未正式录制，且用户要求提前找素材、安排 AI 生图、准备证据或设计人物让位空间，再加载 `rules/preproduction-visual-readiness.md`，使用 `assets/templates/preproduction-visual-readiness.md`。先把每条关键命题标成 `READY / NEED_RECORD / NEED_FIND / CAN_GENERATE / BLOCKED / DELETE`；证据型命题未到 `READY` 时先补真源、缩窄口播或删除完整语义块，不把问题留给后期模拟 UI。
+
 凡口播包含“我跑过/亲测”、官方主张、实验过程、跑分数字、安全或权限结论，证据身份是阻断门槛：先要求自有录屏、原始实验或可定位官方页面；重建 UI 和抽象动效只能解释关系，不能冒充证明。真源未到位时把当前形式标成 `REPLACE`，不进入正式剪辑。证据身份与实验条件先于戏剧化结果揭示；跑分与其适用范围、样本身份、非公开基准等边界要进入同一个结果 hero frame，并达到相近视觉权重，不能让大数字负责传播、小标签负责免责。没有真实中间轨迹时不得为计数器、仪表盘或动画虚构过渡分数。
 
 逐镜交付至少显式写出 `must_convey / deletion_cost / decision / forbidden_misread / viewer_answer`。连续多镜还要给关键转场写 `from_state / shared_object / to_state / sound_cause`；不得为了转场顺滑而发明脚本和证据没有建立的因果，没有真实继承对象时就硬切或留 breathing gap。从官方/实验事实转回作者建议、态度或 CTA 时，让人物回主以明确判断主体。
@@ -112,6 +123,13 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 如果用户在录音前要求一条明确时长的完整口播，先按 `rules/oral-script-thinking-style.md` 输出“锁定口播 + 视觉专属事实 + 可删段 + 逐项落点 + CTA”交接；稿件试读明显超出目标时长时先改稿，不把大幅删音压力留给后期。
 
 ## 必走流程
+
+0. **开拍前视觉就绪（尚未正式录制时）**
+   - 先读 `rules/preproduction-visual-readiness.md`，把删除成本高的关键命题写入视觉就绪单；普通叙述不为填空强配素材。
+   - 证据类素材优先自有录屏、原始实验和官方页面；AI 生图只能解释关系或营造氛围，不能冒充真实证据、人物身份或新闻现场。
+   - 为每条关键镜头记录 `asset_source / asset_status / rights_status / fallback / delete_if_missing`。
+   - 所有 `BLOCKED` 项必须在录制前选择补真源、缩窄口播、删除或延后；禁止写“后期再想办法”。
+   - 用静帧或试拍确认 A-roll 的 `main / split / pip` 状态、字幕区和左右负空间，再进入正式录制。
 
 1. **锁定素材**
    - 源视频、当前成片、已有 SRT/JSON/字幕表、HyperFrames 工程。
