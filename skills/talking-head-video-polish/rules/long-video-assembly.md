@@ -18,6 +18,17 @@ start:
 end:
 duration:
 主信息功能:
+spoken_claim:
+must_convey:
+broll_function: evidence / explain-relation / action-result / rhythm-emotion / none
+evidence_class: self-recorded / official / reconstruction / metaphor / none
+hero_subject:
+required_change:
+required_relation_or_cause:
+deletion_cost:
+decision: KEEP / SIMPLIFY / REPLACE / DELETE
+forbidden_misread:
+viewer_answer:
 人物布局: main / split-left / split-right / pip-lower-left / pip-lower-right / zoomed / cropped
 字幕策略: normal / bilingual / hidden / card-replaces-caption
 组件:
@@ -40,6 +51,19 @@ duration:
 | `ChapterBridge` | 段落过渡 | 低频转场，不抢人声 |
 | `SummaryCTA` | 总结 | 人物回主 + 一句结论 |
 
+## B-roll 语义门禁
+
+每条计划 B-roll 在选素材、组件或动效前先读取 `broll-semantic-contract.md`，完成上述字段。口播命题与 `must_convey` 是不变量，画面形式只是候选；不能用“科技感”“更丰富”“更高级”替代信息任务。
+
+删除测试使用四个结论：
+
+- `KEEP`：删除会损失必要事实、证据、关系、因果或状态变化。
+- `SIMPLIFY`：只增加轻微理解、节奏或情绪，可合并到 A-roll、缩短或减少元素。
+- `REPLACE`：信息有价值，但当前画面看不懂、证据身份不清或会误导；不能因为信息重要就保留原形式。
+- `DELETE`：删除后事实、关系、证据、节奏和情绪均无实质损失。
+
+复杂机制或实验镜头还要检查 `主体 / 动作 / 关系 / 因果 / before-trigger-after 状态`。不要求每个静态章节页机械填满五项，只在缺少某项会造成误读时将其列为必需。
+
 ## 装配约束
 
 - 章节之间可以轻微重叠，但重叠必须服务转场，不得造成字幕或人物双影。
@@ -48,6 +72,9 @@ duration:
 - 大结构按章节在人物主画面、全屏大字、半屏解释和全屏证据之间切换；小结构在同一布局内用 `1/2/3/4` 或一句一条逐项出现。
 - `EditorialChapter` 必须先给出完整可读 hero frame，再允许推进、放大、裁切或清场。
 - B-roll 只在补充理解时出现；如果 B-roll 与口播信息无关，宁可删掉。
+- B-roll 的 `must_convey` 必须能写成一句可验证的话；“能联想到”不等于观众“能看懂”。
+- 真实证据、自有录屏、官方页面、机制复刻和必要隐喻必须标明身份；抽象动画不能冒充真实运行或官方证据。
+- 先用 `viewer_answer` 检查陌生观众短时首读，再决定元素数量和构图。1-2 秒只是短视频常见检查窗口，不是所有镜头的固定时长；复杂证据可以继续 hold，但第一眼要先认出主体和任务。
 - 转场频率按章节，不按句子。长视频的高级感来自信息节奏，不来自每 2 秒一个动画。
 
 ## Gap 节奏
@@ -78,3 +105,5 @@ duration:
 - 字幕最长句。
 - 章节退出前 5-10 帧。
 - 人物位置变化的中间帧。
+- B-roll 的 hero frame：陌生观众能否回答 `viewer_answer`，且没有落入 `forbidden_misread`。
+- 证据/机制镜头的 before、trigger、after 或关系落定帧；只看最终完成态不能证明因果。

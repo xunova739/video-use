@@ -50,7 +50,7 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 | 自然语言自动粗剪、压缩时长、删停顿/口头语、外部剪辑 provider、先出方案再剪、可编辑时间线交接 | `rules/natural-language-rough-cut-orchestration.md` |
 | 写口播稿、从文章拆观点、要求沉淀表达偏好、纠正“太像 AI 框架” | `rules/oral-script-thinking-style.md` |
 | 沉淀模板、组件复用、把视频能力做成 Skill | `rules/remotion-component-protocol.md` |
-| 长视频、多章节、B-roll、课程/复盘装配 | `rules/long-video-assembly.md` |
+| 长视频、多章节、B-roll、课程/复盘装配 | `rules/long-video-assembly.md` + `rules/broll-semantic-contract.md`；进入具体构图时再读 `references/editorial-shot-language.md` |
 | 视觉风格、单字/大字章节、真人 PiP、半屏真人半屏效果、人物与卡片比例、参考图风格吸收 | `rules/style-preferences.md` + `references/editorial-shot-language.md` + `rules/frame-caption-safe-zones.md` + `rules/face-safe-zones.md` |
 | Hero 大字尺寸、数字/关键词先后出现、延迟揭示 | `references/keyword-emphasis-timing.md` |
 | 透明贴片、字幕层、信息卡层、后期合成 | `rules/transparent-overlay-constraints.md` |
@@ -68,7 +68,7 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 默认组件协议：
 
 ```text
-脚本/ASR -> 时间段表 -> 信息功能 -> 主角关系 R1/R2/R3 -> 组件与声音选择 -> Motion Cue Sheet -> 安全区 profile + 人物禁区 -> 渲染实现 -> 视听联合 QA
+脚本/ASR -> 时间段表 -> 镜头语义合同 + 删除测试 -> 信息功能 -> 主角关系 R1/R2/R3 -> 组件与声音选择 -> Motion Cue Sheet -> 安全区 profile + 人物禁区 -> 渲染实现 -> 视听联合 QA
 ```
 
 锁定旁白的完整动效片使用更严格的证据链。语义拼贴长片还要先做章节视觉换气，并为每个 beat 定义主隐喻、关键状态帧和声音落点：
@@ -94,6 +94,12 @@ description: 用于中文口播、录屏、自拍视频、访谈、复盘视频�
 如果用户说逐字稿没问题但要“对应上我的说话”，说明文本源大体可靠、时间轴不可靠。此时先保留字幕语义，重点做音频对齐；但必要时可以为了字幕长度、断句和口语自然度做轻微改写。
 
 如果用户说做 V1、科技/AI 教学视频、YouTube 风格，默认做 **信息驱动的剪辑设计**：先判断每句话的信息功能，再选择视觉语言。不要把人物右推、左侧信息区、底部字幕写成固定模板。
+
+如果用户要求设计 B-roll、A/B-roll 分镜、逐镜修改或从镜头库匹配素材，先加载 `rules/broll-semantic-contract.md`。先锁定口播命题和镜头必须传达的信息，再做删除测试、证据身份判断和视觉形式选择；不得先挑“好看镜头”再倒推它能联想到什么。镜头形式可以替换，`must_convey`、`forbidden_misread` 和 `viewer_answer` 不能在下游制作中丢失。
+
+凡口播包含“我跑过/亲测”、官方主张、实验过程、跑分数字、安全或权限结论，证据身份是阻断门槛：先要求自有录屏、原始实验或可定位官方页面；重建 UI 和抽象动效只能解释关系，不能冒充证明。真源未到位时把当前形式标成 `REPLACE`，不进入正式剪辑。证据身份与实验条件先于戏剧化结果揭示；跑分与其适用范围、样本身份、非公开基准等边界要进入同一个结果 hero frame，并达到相近视觉权重，不能让大数字负责传播、小标签负责免责。没有真实中间轨迹时不得为计数器、仪表盘或动画虚构过渡分数。
+
+逐镜交付至少显式写出 `must_convey / deletion_cost / decision / forbidden_misread / viewer_answer`。连续多镜还要给关键转场写 `from_state / shared_object / to_state / sound_cause`；不得为了转场顺滑而发明脚本和证据没有建立的因果，没有真实继承对象时就硬切或留 breathing gap。从官方/实验事实转回作者建议、态度或 CTA 时，让人物回主以明确判断主体。
 
 如果用户给 VOX、EK-VOX、报刊拼贴或知识拼贴参考，先吸收它如何解释信息，再吸收纸张表面。长片先检查章节之间是否有背景明度、主色、主隐喻或证据形态的 reset；连续三个 beat 若只是同一双栏纸页替换标题与正文，必须重做镜头任务。用户问“每帧怎么变”时，不手写几百行逐帧描述；按 `setup / enter / land / progressive reveal / hold / exit` 定义关键状态帧，让任意帧由时间函数确定性计算。
 

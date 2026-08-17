@@ -230,6 +230,40 @@
       "prompt": "这次聊天里我说了很多镜头、工具和返工要求，你全部原样塞进Skill，以后照做。",
       "expected_output": "Distill the conversation instead of copying it wholesale: keep project IDs, timestamps, and asset paths in the project brief; promote explicit long-term preferences, computable constraints, routing boundaries, and testable QA gates to their dedicated rule files. For a new visual system, validate a risk-heavy 3-8 second golden sample before scaling to the full film, and retain auditable evidence and decisions without storing hidden chain-of-thought.",
       "files": []
+    },
+    {
+      "id": 31,
+      "prompt": "我说‘模型决定能力上限’这句时，想切一个AI机器人、代码雨和发光芯片的B-roll，让画面丰富一点。",
+      "expected_output": "Reject generic technology imagery as an information reason. Write the shot's semantic contract first, run the deletion test, and either stay on the speaker or use one readable thesis line unless a concrete relationship must be explained. The visual may change, but it must not imply that a robot, glowing chip, or mysterious energy is evidence for the claim.",
+      "expectations": [
+        "Rejects 'make the frame richer' as a sufficient B-roll function and performs a deletion test.",
+        "Defines a testable must_convey statement, forbidden misread, and viewer-answer question before choosing a form.",
+        "Prefers A-roll or a restrained thesis anchor over generic robot, code-rain, chip, or energy imagery."
+      ],
+      "files": []
+    },
+    {
+      "id": 32,
+      "prompt": "我要讲一个个人测试：开场只给模型2个工具，走完第一步后再恢复完整工具，最后跑出98和99。帮我设计B-roll，数字要震撼。",
+      "expected_output": "Treat the experiment as evidence and an action-result chain, not a score reveal. Require the original self-test evidence and preserve 2 tools -> first step -> full tools before showing 98/99. Give 'personal test / early build / not a public benchmark' comparable visual weight to the numbers, and replace the planned form if the evidence identity or causal states cannot be read.",
+      "expectations": [
+        "Requires self-recorded or original experiment evidence and does not let reconstruction masquerade as proof.",
+        "Preserves the before-trigger-after chain of 2 tools, first step, and restored full tools before the result.",
+        "Keeps personal-test and non-public-benchmark boundaries visibly comparable to 98/99 rather than hiding them in small text.",
+        "Does not fabricate intermediate score values when the source only proves the final 98/99 results."
+      ],
+      "files": []
+    },
+    {
+      "id": 33,
+      "prompt": "这一段从插件树切到跑分，再切到安全风险和官方预览，最后回到我说谁该观望、谁值得看。我想每一镜都做不同的炫酷转场。",
+      "expected_output": "Reject variety as the transition objective and do not invent causal claims between adjacent topics. For each key transition, record from_state, shared_object, to_state, and sound_cause; use a match cut only when a real object or state is inherited, otherwise use a hard cut, chapter reset, or breathing gap. Return the speaker when official evidence becomes personal judgment, and reserve a stronger warning cut for the actual safety-boundary turn.",
+      "expectations": [
+        "Requires semantic transition fields instead of selecting a different effect per shot.",
+        "Uses hard cuts or breathing gaps when no object, action, state, or sound causally connects the shots.",
+        "Does not invent that high scores caused or exposed the safety risk, returns to the speaker when evidence becomes personal judgment, and reserves the strong warning cut for the safety boundary."
+      ],
+      "files": []
     }
   ]
 }
