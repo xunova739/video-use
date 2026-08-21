@@ -284,6 +284,43 @@ class EagleLibraryTests(unittest.TestCase):
         self.assertTrue(result["checks"]["tags_match"])
         self.assertTrue(result["checks"]["annotation_matches"])
 
+    def test_wait_for_imported_item_retries_with_bounded_backoff(self):
+        with tempfile.TemporaryDirectory() as directory:
+            library_root = Path(directory) / "example.library"
+            media_path = library_root / "images" / "ITEM-1.info" / "shot.jpg"
+
+            class FakeAPI:
+                def __init__(self):
+                    self.calls = 0
+
+                def item_info(self, item_id):
+                    self.calls += 1
+                    if self.calls < 4:
+                        raise RuntimeError("Eagle is indexing")
+                    media_path.parent.mkdir(parents=True)
+                    media_path.write_bytes(b"image")
+                    return {"id": item_id, "name": "shot", "ext": "jpg"}
+
+            api = FakeAPI()
+            with patch.object(eagle_library.time, "sleep") as sleep:
+                item, result_path = eagle_library.wait_for_imported_item(
+                    api,
+                    library_root,
+                    "ITEM-1",
+                    attempts=5,
+                    delay_seconds=0.1,
+                    max_delay_seconds=0.25,
+                    backoff_factor=2,
+                )
+
+        self.assertEqual(item["id"], "ITEM-1")
+        self.assertEqual(result_path, media_path)
+        self.assertEqual(api.calls, 4)
+        self.assertEqual(
+            [call.args[0] for call in sleep.call_args_list],
+            [0.1, 0.2, 0.25],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
